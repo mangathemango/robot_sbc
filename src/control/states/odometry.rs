@@ -55,7 +55,7 @@ impl OdometryState {
         self.twist = MecanumVelocities::new(vfl, vfr, vrl, vrr).to_twist();
 
         let translation =
-            (self.twist.linear * dt.as_secs_f32()).rotate(Vec2::from_angle(self.pose.rotation));
+            (self.twist.linear * dt.as_secs_f32()).rotate(Vec2::from_angle(-self.pose.rotation));
 
         self.pose.position += translation;
         self.pose.rotation = wrap_angle(gyro_state.yaw - self.gyro_offset);
