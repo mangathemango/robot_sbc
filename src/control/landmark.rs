@@ -53,12 +53,12 @@ impl Landmark {
             },
 
             Landmark::FinalProcessingZone => Pose {
-                position: Vec2::new(0.5, 0.90),
+                position: Vec2::new(0.60, 0.90),
                 rotation: -FRAC_PI_2,
             },
 
             Landmark::UpperRightTurn => Pose {
-                position: Vec2::new(0.15, 0.90),
+                position: Vec2::new(0.20, 0.90),
                 rotation: PI,
             },
 
