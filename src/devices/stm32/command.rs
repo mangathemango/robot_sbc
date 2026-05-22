@@ -65,7 +65,12 @@ impl Stm32Command {
         match self {
             Stm32Command::SetYawServoAngle { angle } => {vec![*angle]}
             Stm32Command::SetClawServoAngle { angle } => {vec![*angle]}
-
+            Stm32Command::SetHorizontalArmPosition { position } => {
+                position.to_le_bytes().to_vec()
+            }
+            Stm32Command::SetVerticalArmPosition { position } => {
+                position.to_le_bytes().to_vec()
+            }
             Stm32Command::SetDisplayText { text } => text.as_bytes().to_vec(),
 
             Stm32Command::SetWheelTargetVelocities { velocities } => velocities
@@ -73,8 +78,7 @@ impl Stm32Command {
                 .map(|v| v.to_le_bytes())
                 .flatten()
                 .collect(),
-
-            _ => Vec::new(),
+            Stm32Command::Beep => Vec::new(),
         }
     }
 
