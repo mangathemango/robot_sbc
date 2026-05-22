@@ -72,7 +72,7 @@ impl Action for Move {
             self.motion_policy.update(linear_error, angular_error, dt);
 
         // Rotate linear_output back to world space
-        linear_output = linear_output.rotate(Vec2::from_angle(-current_pose.rotation));
+        linear_output = linear_output.rotate(Vec2::from_angle(current_pose.rotation));
 
         let target_twist = Twist::new(linear_output, angular_output);
         ROBOT.stm32_controller().set_twist(target_twist);
