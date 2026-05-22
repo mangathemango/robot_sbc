@@ -60,7 +60,9 @@ impl Stm32State {
         match message.clone() {
             Stm32Message::Log { msg } => self.log_msg = msg,
             Stm32Message::WheelVelocities { velocities } => {
-                self.actual_wheel_velocities = velocities.map(|v| if v.abs() < 1000 {v} else {0});
+                let [vfl, vfr, vrl, vrr] = velocities.map(|v| if v.abs() < 1000 {v} else {0});
+
+                self.actual_wheel_velocities = [-vfl, vfr, -vrl, vrr];
             }
             Stm32Message::Key1 => {
                 self.start_flag.store(true, Ordering::Relaxed);
