@@ -46,13 +46,14 @@ fn run() -> Result<(), io::Error> {
                     ROBOT.stm32_state().start_flag.store(true, Ordering::Relaxed);
                     }
                     KeyCode::Char('b') => {
-                        ROBOT.action_queue_mut().enqueue(beep());
+                        ROBOT.action_queue_mut().abort();
+                        ROBOT.stm32_controller().beep();
                     }
                     KeyCode::Char('z') => {
-                        ROBOT.action_queue_mut().enqueue(RotateClaw::to(ClawRotationPreset::Custom(0)));
+                        ROBOT.stm32_controller().set_claw_servo(0);
                     }
                     KeyCode::Char('x') => {
-                        ROBOT.action_queue_mut().enqueue(RotateClaw::to(ClawRotationPreset::Custom(180)));
+                        ROBOT.stm32_controller().set_claw_servo(180);
                     }
                     _ => ()
                 };
