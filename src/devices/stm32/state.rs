@@ -40,6 +40,9 @@ impl Stm32State {
 
     pub fn update_command(&mut self, command: Stm32Command) {
         match command {
+            Stm32Command::SetWheelTargetVelocities { velocities } => {
+                self.target_wheel_velocities = velocities;
+            }
             Stm32Command::SetClawServoAngle { angle } => {
                 self.claw_servo_current_angle = angle;
             }
@@ -60,9 +63,10 @@ impl Stm32State {
         match message.clone() {
             Stm32Message::Log { msg } => self.log_msg = msg,
             Stm32Message::WheelVelocities { velocities } => {
-                let [vfl, vfr, vrl, vrr] = velocities.map(|v| if v.abs() < 1000 {v} else {0});
-
-                self.actual_wheel_velocities = [-vfl, vfr, -vrl, vrr];
+                velocities.iter().enumerate().for_each(|(idx, &v)| {
+                    let v  = if v.abs() < 1000 {v} else {self.target_wheel_velocities[idx]};
+                    self.actual_wheel_velocities[idx] = v;
+                });
             }
             Stm32Message::Key1 => {
                 self.start_flag.store(true, Ordering::Relaxed);
