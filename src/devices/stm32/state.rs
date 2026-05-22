@@ -64,7 +64,10 @@ impl Stm32State {
             Stm32Message::Log { msg } => self.log_msg = msg,
             Stm32Message::WheelVelocities { velocities } => {
                 velocities.iter().enumerate().for_each(|(idx, &v)| {
-                    let v  = if v.abs() < 1000 {v} else {self.target_wheel_velocities[idx]};
+                    let mut v  = if v.abs() < 1000 {v} else {self.target_wheel_velocities[idx]};
+                    if idx % 2 == 0 {
+                        v = -v;
+                    }
                     self.actual_wheel_velocities[idx] = v;
                 });
             }
