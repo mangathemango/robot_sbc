@@ -105,15 +105,27 @@ impl Stm32State {
 
 impl Display for Stm32State {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let wheel_errors: Vec<f32> = self
+    .actual_wheel_velocities
+    .iter()
+    .zip(self.target_wheel_velocities.iter())
+    .map(|(&actual, &target)| {
+        if target == 0 {
+            0.0
+        } else {
+            ((actual - target).abs() as f32 / target.abs() as f32) * 100.0
+        }
+    })
+    .collect();
         write!(
             f,
-            "Last command: {:?}\n({})\n\nLast message: {:?}\n({})\n\nFront Wheels: {:06}   {:06}\nBack Wheels:  {:06}   {:06}\nYaw servo: {}\nClaw servo: {}\nVertical Arm: {}\nHorizontal Arm: {}\nLog: {}\ndt: {:?}",
+            "Last command: {:?}\n({})\n\nLast message: {:?}\n({})\n\nFront Wheels: {:06} ({:5.1}%)   {:06} ({:5.1}%)\n\nBack Wheels:  {:06} ({:5.1}%)   {:06} ({:5.1}%)\nYaw servo: {}\nClaw servo: {}\nVertical Arm: {}\nHorizontal Arm: {}\nLog: {}\ndt: {:?}",
             self.last_command, self.last_command_byte_string(),
             self.last_message, self.last_message_byte_string(),
-            self.actual_wheel_velocities[0],
-            self.actual_wheel_velocities[1],
-            self.actual_wheel_velocities[2],
-            self.actual_wheel_velocities[3],
+            self.actual_wheel_velocities[0], wheel_errors[0],
+            self.actual_wheel_velocities[1],wheel_errors[1],
+            self.actual_wheel_velocities[2],wheel_errors[2],
+            self.actual_wheel_velocities[3],wheel_errors[3],
             self.yaw_servo_current_angle,
             self.claw_servo_current_angle,
             self.vertical_arm_position,
