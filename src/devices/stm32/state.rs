@@ -64,11 +64,14 @@ impl Stm32State {
             Stm32Message::Log { msg } => self.log_msg = msg,
             Stm32Message::WheelVelocities { velocities } => {
                 velocities.iter().enumerate().for_each(|(idx, &v)| {
-                    if v.abs() > 1000 {
+                    let current = if idx % 2 == 0 {-v} else {v};
+                    let target = self.target_wheel_velocities[idx];
+                    let error  = (current - target) as f32 / target as f32;
+                    if error > 1.0 {
                         // Ignore encoder spikes
-                        self.actual_wheel_velocities[idx] = self.target_wheel_velocities[idx];
+                        self.actual_wheel_velocities[idx] = target;
                     } else {
-                        self.actual_wheel_velocities[idx] = if idx % 2 == 0 {-v} else {v};
+                        self.actual_wheel_velocities[idx] = current;
                     }
                 });
             }
