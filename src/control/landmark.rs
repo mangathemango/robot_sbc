@@ -43,12 +43,12 @@ impl Landmark {
             },
 
             Landmark::TemporaryStorageZone => Pose {
-                position: Vec2::new(1.15, 0.50),
+                position: Vec2::new(1.10, 0.50),
                 rotation: 0.0,
             },
 
             Landmark::UpperLeftTurn => Pose {
-                position: Vec2::new(1.15, 0.85),
+                position: Vec2::new(1.10, 0.85),
                 rotation: -FRAC_PI_2,
             },
 
