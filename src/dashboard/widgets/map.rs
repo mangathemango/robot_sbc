@@ -1,6 +1,7 @@
 use ratatui::{Frame, layout::Rect};
 
 use crate::ROBOT;
+use crate::control::landmark::LANDMARK_SCALE;
 use crate::dashboard::helpers::{format_radian, paragraph};
 use crate::math::Pose;
 
@@ -21,8 +22,8 @@ fn build_pose_map(pose: &Pose, size: usize) -> String {
     let half_w = (width / 2) as isize;
     let half_h = (height / 2) as isize;
 
-    let robot_x = (-pose.position.x * 60.0).round() as isize;
-    let robot_y = (pose.position.y * 30.0).round() as isize;
+    let robot_x = (-pose.position.x * 60.0 / LANDMARK_SCALE * 0.6).round() as isize;
+    let robot_y = (pose.position.y * 30.0 / LANDMARK_SCALE * 0.6).round() as isize;
 
     let mut rows = Vec::with_capacity(height);
     for row in (0..height as isize).rev() {
