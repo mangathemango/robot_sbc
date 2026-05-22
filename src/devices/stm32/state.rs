@@ -71,10 +71,7 @@ impl Stm32State {
                         // Ignore encoder spikes
                         self.actual_wheel_velocities[idx] = target;
                     } else {
-                        let previous = self.actual_wheel_velocities[idx] as f32;
-
-                        let filtered = previous * 0.7 + current as f32 * 0.3;
-                        self.actual_wheel_velocities[idx] = filtered as i16;
+                        self.actual_wheel_velocities[idx] = current;
                     }
                 });
             }
