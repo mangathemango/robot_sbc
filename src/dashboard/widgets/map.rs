@@ -21,7 +21,7 @@ fn build_pose_map(pose: &Pose, size: usize) -> String {
     let half_w = (width / 2) as isize;
     let half_h = (height / 2) as isize;
 
-    let robot_x = (pose.position.x * 60.0).round() as isize;
+    let robot_x = (-pose.position.x * 60.0).round() as isize;
     let robot_y = (pose.position.y * 30.0).round() as isize;
 
     let mut rows = Vec::with_capacity(height);

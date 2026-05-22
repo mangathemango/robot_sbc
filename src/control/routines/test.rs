@@ -2,13 +2,13 @@ use std::{f32::consts::{FRAC_PI_2, PI}, time::{Duration, Instant}};
 
 use glam::Vec2;
 
-use crate::{ROBOT, control::{actions::{calibrate_source::CalibrateSource, general::{OneShot, RuntimeSequence, Sequence, WaitFor}, r#move::Move, rotate_claw::RotateClaw}, landmark::Landmark, motion::{MotionPolicy, MotionPolicyPreset}, routines::{calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone}, navigation::{move_back_to_start, move_to_qr, set_current_landmark}, utils::{beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop, wait_for_qr}}}, math::{PidController, Pose}};
+use crate::{ROBOT, control::{actions::{calibrate_source::CalibrateSource, general::{OneShot, RuntimeSequence, Sequence, WaitFor}, r#move::{ControlMode, Move}, rotate_claw::RotateClaw}, landmark::Landmark, motion::{MotionPolicy, MotionPolicyPreset}, routines::{calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone}, navigation::{move_back_to_start, move_to_qr, set_current_landmark}, utils::{beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop, wait_for_qr}}}, math::{PidController, Pose}};
 
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(set_oled_display_text_start())
-        // .then(full_movement_sequence())
+        .then(full_movement_sequence())
         .then(set_oled_display_text_stop())
 
         // .then(WaitFor::new(Duration::from_millis(1000)))
@@ -17,19 +17,19 @@ pub fn test_sequence() -> Sequence {
 pub fn full_movement_sequence() -> Sequence {
     Sequence::new("Full movement sequences")
         .then(set_current_landmark(Landmark::Start))
-        .then(Move::to(Landmark::QrZone))
-        .then(Move::to(Landmark::SourceZone))
-        .then(Move::to(Landmark::CentralRightCrossing))
-        .then(Move::to(Landmark::TemporaryStorageZone))
-        .then(Move::to(Landmark::UpperLeftTurn))
-        .then(Move::to(Landmark::FinalProcessingZone))
-        .then(Move::to(Landmark::UpperRightTurn))
-        .then(Move::to(Landmark::SourceZone))
-        .then(Move::to(Landmark::CentralRightCrossing))
-        .then(Move::to(Landmark::TemporaryStorageZone))
-        .then(Move::to(Landmark::UpperLeftTurn))
-        .then(Move::to(Landmark::FinalProcessingZone))
-        .then(Move::to(Landmark::UpperRightTurn))
+        .then(Move::to(Landmark::QrZone).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::SourceZone).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::CentralRightCrossing).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::TemporaryStorageZone).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::UpperLeftTurn).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::FinalProcessingZone).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::UpperRightTurn).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::SourceZone).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::CentralRightCrossing).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::TemporaryStorageZone).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::UpperLeftTurn).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::FinalProcessingZone).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::UpperRightTurn).mode(ControlMode::TranslateOnly))
 }
 
 pub fn test_movement() -> Sequence {
