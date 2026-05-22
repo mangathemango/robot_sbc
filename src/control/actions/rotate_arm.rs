@@ -76,7 +76,7 @@ pub enum ArmRotationPreset {
 impl ArmRotationPreset {
     pub fn to_angle(&self) -> u8 {
         match self {
-            Self::Idle => 0,
+            Self::Idle => 165,
             Self::Storage(color) => match color {
                 MaixcamCircleColor::Blue => 10,
                 MaixcamCircleColor::Green => 20,
@@ -87,7 +87,7 @@ impl ArmRotationPreset {
                 MaixcamCircleColor::Green => 50,
                 MaixcamCircleColor::Red => 60,
             },
-            Self::Calibration => 90,
+            Self::Calibration => 43,
         }
     }
 
