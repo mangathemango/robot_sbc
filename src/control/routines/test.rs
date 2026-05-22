@@ -16,7 +16,7 @@ pub fn test_sequence() -> Sequence {
 
 pub fn test_horizontal_arm() -> Sequence {
     Sequence::new("Test")
-        .then(ExtendArm::to_position(10))
+        .then(ExtendArm::to_position(10000))
 }
 
 pub fn full_movement_sequence() -> Sequence {
