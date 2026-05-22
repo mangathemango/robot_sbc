@@ -30,6 +30,7 @@ pub fn full_movement_sequence() -> Sequence {
         .then(Move::to(Landmark::UpperLeftTurn).mode(ControlMode::TranslateOnly))
         .then(Move::to(Landmark::FinalProcessingZone).mode(ControlMode::TranslateOnly))
         .then(Move::to(Landmark::UpperRightTurn).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::Start).mode(ControlMode::TranslateOnly))
 }
 
 pub fn test_movement() -> Sequence {
