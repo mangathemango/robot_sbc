@@ -49,12 +49,6 @@ impl Stm32State {
             Stm32Command::SetYawServoAngle { angle } => {
                 self.yaw_servo_current_angle = angle;
             }
-            Stm32Command::SetVerticalArmPosition { position } => {
-                self.vertical_arm_position = position
-            }
-            Stm32Command::SetHorizontalArmPosition { position } => {
-                self.horizontal_arm_position = position
-            }
             _ => (),
         }
     }
