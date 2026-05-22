@@ -58,7 +58,7 @@ impl Landmark {
             },
 
             Landmark::UpperRightTurn => Pose {
-                position: Vec2::new(0.05, 1.0),
+                position: Vec2::new(0.1, 1.0),
                 rotation: PI,
             },
 
