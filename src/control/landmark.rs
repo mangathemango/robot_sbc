@@ -33,17 +33,17 @@ impl Landmark {
             },
 
             Landmark::SourceZone => Pose {
-                position: Vec2::new(0.05, 0.65),
+                position: Vec2::new(0.05, 0.70),
                 rotation: PI,
             },
 
             Landmark::CentralRightCrossing => Pose {
-                position: Vec2::new(0.05, 0.45),
+                position: Vec2::new(0.05, 0.40),
                 rotation: 0.0,
             },
 
             Landmark::TemporaryStorageZone => Pose {
-                position: Vec2::new(0.95, 0.50),
+                position: Vec2::new(0.95, 0.40),
                 rotation: 0.0,
             },
 
