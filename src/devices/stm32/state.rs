@@ -66,7 +66,7 @@ impl Stm32State {
                 velocities.iter().enumerate().for_each(|(idx, &v)| {
                     let current = if idx % 2 == 0 {-v} else {v};
                     let target = self.target_wheel_velocities[idx];
-                    let error  = (current - target) as f32 / target as f32;
+                    let error  = (current - target).abs() as f32 / target as f32;
                     if error > 1.0 {
                         // Ignore encoder spikes
                         self.actual_wheel_velocities[idx] = target;
