@@ -49,7 +49,7 @@ impl MotionPolicyPreset {
     pub fn to_motion_policy(&self) -> MotionPolicy {
         match self {
             Self::Precise => MotionPolicy {
-                linear_pid: PidController::new(1.0, 0.0, 0.1, 0.003, 0.0),
+                linear_pid: PidController::new(1.5, 0.0, 0.3, 0.003, 0.0),
                 angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
                 settle_time: Duration::from_millis(500), 
             },
