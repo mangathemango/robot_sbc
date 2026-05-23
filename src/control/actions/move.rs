@@ -71,9 +71,7 @@ impl Action for Move {
         let (mut linear_output, angular_output) =
             self.motion_policy.update(linear_error, angular_error, dt);
         let linear_output_speed = linear_output.length();
-        if linear_output_speed > 0.02 {
-            linear_output = linear_output.normalize() * 0.02
-        }
+        
         // Rotate linear_output back to world space
         linear_output = linear_output.rotate(Vec2::from_angle(current_pose.rotation));
 
