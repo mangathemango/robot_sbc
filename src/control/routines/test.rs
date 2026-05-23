@@ -19,13 +19,8 @@ pub fn test_horizontal_arm() -> Sequence {
 pub fn full_movement_sequence() -> Sequence {
     Sequence::new("Full movement sequences")
         .then(set_current_landmark(Landmark::Start))
-        .then(Move::to(Landmark::SourceZone).policy(MotionPolicyPreset::Custom(
-            MotionPolicy { 
-                linear_pid: PidController::new(1.5, 0.00, 0.3, 0.001, 1.0),
-                angular_pid: PidController::new(-0.008, -0.0005, -0.0005, 0.02, 1.0),
-                settle_time: Duration::from_millis(200), 
-            }
-        )))
+        .then(move_to_qr())
+        .then(move_from_qr_to_source_zone())
         .then(Move::to(Landmark::Start))
         // .then(Move::to(Landmark::CentralRightCrossing))
         // .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
