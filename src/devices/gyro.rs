@@ -17,7 +17,7 @@ pub fn spawn_gyro_thread() {
         loop {
             let now = std::time::Instant::now();
             let dt = now.duration_since(last_update);
-            if dt < Duration::from_millis(40) {
+            if dt < Duration::from_millis(20) {
                 std::thread::sleep(Duration::from_millis(1));
                 continue;
             }
