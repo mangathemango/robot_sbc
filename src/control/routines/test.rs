@@ -24,7 +24,7 @@ pub fn full_movement_sequence() -> Sequence {
         .then(Move::to(Landmark::CentralRightCrossing))
         .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
             MotionPolicy { 
-                linear_pid: PidController::new(0.45, 0.0, 0.1, 0.002, 0.0),
+                linear_pid: PidController::new(0.6, 0.0, 0.1, 0.002, 0.0),
                 angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.01, 1.0),
                 settle_time: Duration::from_millis(500),  
             }
@@ -37,11 +37,12 @@ pub fn full_movement_sequence() -> Sequence {
         .then(Move::to(Landmark::CentralRightCrossing)  )
         .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
             MotionPolicy { 
-                linear_pid: PidController::new(0.45, 0.0, 0.1, 0.002, 0.0),
+                linear_pid: PidController::new(0.6, 0.0, 0.1, 0.002, 0.0),
                 angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.01, 1.0),
                 settle_time: Duration::from_millis(500),  
             }
         )).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::TemporaryStorageZone))
         .then(Move::to(Landmark::UpperLeftTurn)         )
         .then(Move::to(Landmark::FinalProcessingZone)   )
         .then(Move::to(Landmark::UpperRightTurn)        )
