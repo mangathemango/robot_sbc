@@ -14,7 +14,7 @@ pub fn move_to_qr() -> Sequence {
         .then(Move::to(Landmark::QrZone).policy(MotionPolicyPreset::Custom(
             MotionPolicy { 
                 linear_pid: PidController::new(5.0, 0.0, 0.5, 0.003, 0.0),
-                angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.05, 1.0),
+                angular_pid: PidController::new(-0.008, -0.0005, -0.0005, 0.02, 1.0),
                 settle_time: Duration::from_millis(200), 
             }
         )))
@@ -25,7 +25,7 @@ pub fn move_from_qr_to_source_zone() -> Sequence {
         .then(Move::to(Landmark::SourceZone).policy(MotionPolicyPreset::Custom(
             MotionPolicy { 
                 linear_pid: PidController::new(5.0, 0.0, 0.5, 0.003, 0.0),
-                angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.05, 1.0),
+                angular_pid: PidController::new(-0.008, -0.0005, -0.0005, 0.02, 1.0),
                 settle_time: Duration::from_millis(200), 
             }
         )))
