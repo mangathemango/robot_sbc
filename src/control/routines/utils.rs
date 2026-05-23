@@ -33,6 +33,8 @@ pub fn set_oled_display_text_qr() -> OneShot {
         let qr_text = ROBOT.qr_state().code.clone();
         if let Some(text) = qr_text {
             ROBOT.stm32_controller().set_display_text(text)
+        } else {
+            ROBOT.stm32_controller().set_display_text("NO QR :(".into())
         }
     })
 }
