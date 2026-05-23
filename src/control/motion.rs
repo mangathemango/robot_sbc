@@ -51,7 +51,7 @@ impl MotionPolicyPreset {
             Self::Precise => MotionPolicy {
                 linear_pid: PidController::new(0.8, 0.0, 0.1, 0.001, 0.0),
                 angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.01, 1.0),
-                settle_time: Duration::from_millis(1000), 
+                settle_time: Duration::from_millis(500), 
             },
             Self::Aggressive => MotionPolicy {
                 linear_pid: PidController::new(5.0, 0.0, 1.0, 0.05, 1.0),
