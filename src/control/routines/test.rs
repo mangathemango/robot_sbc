@@ -28,7 +28,8 @@ pub fn full_movement_sequence() -> Sequence {
                 angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.01, 1.0),
                 settle_time: Duration::from_millis(1000),  
             }
-        )))
+        )).mode(ControlMode::TranslateOnly))
+        .then(Move::to(Landmark::TemporaryStorageZone))
         .then(Move::to(Landmark::UpperLeftTurn))
         .then(Move::to(Landmark::FinalProcessingZone)   )
         .then(Move::to(Landmark::UpperRightTurn)        )
