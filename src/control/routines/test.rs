@@ -8,8 +8,9 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(set_oled_display_text_start())
+        .then(WaitFor::new(Duration::from_secs(1)))
         .then(test_horizontal_arm())
-        .then(set_oled_display_text_stop())
+        // .then(set_oled_display_text_stop())
 
         // .then(WaitFor::new(Duration::from_millis(1000)))
 }   

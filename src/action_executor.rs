@@ -4,6 +4,7 @@ use crate::ROBOT;
 use crate::control::actions::Action;
 use crate::control::routines::main::main_sequence;
 use crate::control::routines::test::test_sequence;
+use crate::control::routines::utils::set_oled_display_text_stop;
 
 pub fn spawn_action_executor_thread() {
     std::thread::spawn(|| {
@@ -22,6 +23,7 @@ pub fn spawn_action_executor_thread() {
                     action_queue.enqueue(test_sequence());
                 } else {
                     action_queue.abort();
+                    action_queue.enqueue(set_oled_display_text_stop());
                 }
             }
             action_queue.update(dt);
