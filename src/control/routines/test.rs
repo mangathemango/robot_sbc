@@ -8,8 +8,7 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(set_oled_display_text_start())
-        .then(ExtendArm::to_position(2000))
-        .then(LowerArm::to_position(39500))
+        .then(full_movement_sequence())
 }   
 
 pub fn test_horizontal_arm() -> Sequence {
