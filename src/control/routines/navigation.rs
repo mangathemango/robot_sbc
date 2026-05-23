@@ -1,18 +1,34 @@
+use std::time::Duration;
+
 use crate::ROBOT;
 use crate::control::actions::general::{OneShot, Sequence};
 use crate::control::actions::r#move::Move;
 use crate::control::actions::rotate_arm::RotateArm;
 use crate::control::landmark::Landmark;
-use crate::control::motion::MotionPolicyPreset;
+use crate::control::motion::{MotionPolicy, MotionPolicyPreset};
+use crate::math::PidController;
 
 pub fn move_to_qr() -> Sequence {
     Sequence::new("Moving to Qr Zone")
         .then(RotateArm::idle())
-        .then(Move::to(Landmark::QrZone))
+        .then(Move::to(Landmark::QrZone).policy(MotionPolicyPreset::Custom(
+            MotionPolicy { 
+                linear_pid: PidController::new(1.5, 0.0, 0.3, 0.003, 0.0),
+                angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
+                settle_time: Duration::from_millis(200), 
+            }
+        )))
 }
 
 pub fn move_from_qr_to_source_zone() -> Sequence {
-    Sequence::new("Moving from Qr zone to Source Zone").then(Move::to(Landmark::SourceZone))
+    Sequence::new("Moving from Qr zone to Source Zone")
+        .then(Move::to(Landmark::SourceZone).policy(MotionPolicyPreset::Custom(
+            MotionPolicy { 
+                linear_pid: PidController::new(1.5, 0.0, 0.3, 0.003, 0.0),
+                angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
+                settle_time: Duration::from_millis(200), 
+            }
+        )))
 }
 
 pub fn move_to_temporary_storage_zone() -> Sequence {

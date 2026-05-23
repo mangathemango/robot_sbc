@@ -2,7 +2,7 @@ use std::{f32::consts::{FRAC_PI_2, PI}, time::{Duration, Instant}};
 
 use glam::Vec2;
 
-use crate::{ROBOT, control::{actions::{calibrate_source::CalibrateSource, extend_arm::ExtendArm, general::{OneShot, RuntimeSequence, Sequence, WaitFor}, lift_arm::{LiftArm, LowerArm}, r#move::{ControlMode, Move}, rotate_claw::RotateClaw}, landmark::Landmark, motion::{MotionPolicy, MotionPolicyPreset}, routines::{calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone}, navigation::{move_back_to_start, move_to_qr, set_current_landmark}, utils::{beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop, wait_for_qr}}}, math::{PidController, Pose}};
+use crate::{ROBOT, control::{actions::{calibrate_source::CalibrateSource, extend_arm::ExtendArm, general::{OneShot, RuntimeSequence, Sequence, WaitFor}, lift_arm::{LiftArm, LowerArm}, r#move::{ControlMode, Move}, rotate_claw::RotateClaw}, landmark::Landmark, motion::{MotionPolicy, MotionPolicyPreset}, routines::{calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone}, navigation::{move_back_to_start, move_from_qr_to_source_zone, move_to_qr, set_current_landmark}, utils::{beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop, wait_for_qr}}}, math::{PidController, Pose}};
 
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
@@ -19,34 +19,34 @@ pub fn test_horizontal_arm() -> Sequence {
 pub fn full_movement_sequence() -> Sequence {
     Sequence::new("Full movement sequences")
         .then(set_current_landmark(Landmark::Start))
-        .then(Move::to(Landmark::QrZone)                )
-        .then(Move::to(Landmark::SourceZone)            )
-        .then(Move::to(Landmark::CentralRightCrossing))
-        .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
-            MotionPolicy { 
-                linear_pid: PidController::new(0.6, 0.0, 0.1, 0.002, 0.0),
-                angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.01, 1.0),
-                settle_time: Duration::from_millis(500),  
-            }
-        )).mode(ControlMode::TranslateOnly))
-        .then(Move::to(Landmark::TemporaryStorageZone))
-        .then(Move::to(Landmark::UpperLeftTurn))
-        .then(Move::to(Landmark::FinalProcessingZone)   )
-        .then(Move::to(Landmark::UpperRightTurn)        )
-        .then(Move::to(Landmark::SourceZone)            )
-        .then(Move::to(Landmark::CentralRightCrossing)  )
-        .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
-            MotionPolicy { 
-                linear_pid: PidController::new(0.6, 0.0, 0.1, 0.002, 0.0),
-                angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.01, 1.0),
-                settle_time: Duration::from_millis(500),  
-            }
-        )).mode(ControlMode::TranslateOnly))
-        .then(Move::to(Landmark::TemporaryStorageZone))
-        .then(Move::to(Landmark::UpperLeftTurn)         )
-        .then(Move::to(Landmark::FinalProcessingZone)   )
-        .then(Move::to(Landmark::UpperRightTurn)        )
-        .then(Move::to(Landmark::Start)                 )
+        .then(move_to_qr())
+        .then(move_from_qr_to_source_zone())
+        // .then(Move::to(Landmark::CentralRightCrossing))
+        // .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
+        //     MotionPolicy { 
+        //         linear_pid: PidController::new(0.6, 0.0, 0.1, 0.002, 0.0),
+        //         angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.01, 1.0),
+        //         settle_time: Duration::from_millis(500),  
+        //     }
+        // )).mode(ControlMode::TranslateOnly))
+        // .then(Move::to(Landmark::TemporaryStorageZone))
+        // .then(Move::to(Landmark::UpperLeftTurn))
+        // .then(Move::to(Landmark::FinalProcessingZone)   )
+        // .then(Move::to(Landmark::UpperRightTurn)        )
+        // .then(Move::to(Landmark::SourceZone)            )
+        // .then(Move::to(Landmark::CentralRightCrossing)  )
+        // .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
+        //     MotionPolicy { 
+        //         linear_pid: PidController::new(0.6, 0.0, 0.1, 0.002, 0.0),
+        //         angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.01, 1.0),
+        //         settle_time: Duration::from_millis(500),  
+        //     }
+        // )).mode(ControlMode::TranslateOnly))
+        // .then(Move::to(Landmark::TemporaryStorageZone))
+        // .then(Move::to(Landmark::UpperLeftTurn)         )
+        // .then(Move::to(Landmark::FinalProcessingZone)   )
+        // .then(Move::to(Landmark::UpperRightTurn)        )
+        // .then(Move::to(Landmark::Start)                 )
 }
 
 pub fn test_movement() -> Sequence {
