@@ -51,8 +51,7 @@ impl Action for RotateArm {
     }
 
     fn is_finished(&self) -> bool {
-        self.elapsed_time
-            > Duration::from_millis(self.target_angle.abs_diff(self.initial_angle) as u64 * 20)
+        true
     }
 
     fn stop(&mut self) {}

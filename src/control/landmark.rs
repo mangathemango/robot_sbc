@@ -28,12 +28,12 @@ impl Landmark {
             },
 
             Landmark::QrZone => Pose {
-                position: Vec2::new(0.10, 0.35),
+                position: Vec2::new(0.10, 0.30),
                 rotation: PI,
             },
 
             Landmark::SourceZone => Pose {
-                position: Vec2::new(0.10, 0.80),
+                position: Vec2::new(0.10, 0.75),
                 rotation: PI,
             },
 
