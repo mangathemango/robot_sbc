@@ -45,7 +45,9 @@ impl Action for ExtendArm {
     }
 
     fn is_finished(&self) -> bool {
-        true
+        self.target_position
+            .abs_diff(ROBOT.stm32_state().horizontal_arm_position)
+            < 10
     }
 }
 

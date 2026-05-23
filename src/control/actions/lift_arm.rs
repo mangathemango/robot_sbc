@@ -11,6 +11,13 @@ pub struct LiftArm {
 }
 
 impl LiftArm {
+    pub fn to_position(position: u16) -> Self {
+        Self {
+            target_position: position,
+            preset: None
+        }
+    }
+
     pub fn to_preset(preset: ArmLiftPreset) -> Self {
         Self {
             target_position: preset.to_position(),
@@ -47,7 +54,7 @@ impl Action for LiftArm {
     fn is_finished(&self) -> bool {
         self.target_position
             .abs_diff(ROBOT.stm32_state().vertical_arm_position)
-            < 100
+            < 10
     }
 }
 
@@ -69,10 +76,10 @@ pub enum ArmLiftPreset {
 impl ArmLiftPreset {
     pub fn to_position(&self) -> u16 {
         match self {
-            ArmLiftPreset::Up => 10000,
+            ArmLiftPreset::Up => 0,
             ArmLiftPreset::Storage => 6000,
             ArmLiftPreset::Source => 5000,
-            ArmLiftPreset::Ground => 1000,
+            ArmLiftPreset::Ground => 36400,
             ArmLiftPreset::Stack => 2000,
         }
     }
