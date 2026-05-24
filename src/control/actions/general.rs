@@ -45,6 +45,7 @@ impl Sequence {
     pub fn abort(&mut self) {
         if let Some(mut action) = self.current_action.take() {
             action.stop();
+            action.abort();
         }
         self.action_queue.clear();
         self.current_action = None;

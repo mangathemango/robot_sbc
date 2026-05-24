@@ -71,7 +71,7 @@ impl Action for Move {
         let (mut linear_output, angular_output) =
             self.motion_policy.update(linear_error, angular_error, dt);
         let linear_output_speed = linear_output.length();
-        
+
         // Rotate linear_output back to world space
         linear_output = linear_output.rotate(Vec2::from_angle(current_pose.rotation));
 
@@ -84,6 +84,11 @@ impl Action for Move {
     }
 
     fn stop(&mut self) {
+        let stm32_controller = ROBOT.stm32_controller();
+        stm32_controller.set_wheel_velocities([0, 0, 0, 0]);
+    }
+
+    fn abort(&mut self) {
         let stm32_controller = ROBOT.stm32_controller();
         stm32_controller.set_wheel_velocities([0, 0, 0, 0]);
     }

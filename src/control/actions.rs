@@ -18,4 +18,6 @@ pub trait Action: Display + Send + Sync {
     fn is_finished(&self) -> bool {true}
 
     fn stop(&mut self) {}
+
+    fn abort(&mut self) {}
 }
