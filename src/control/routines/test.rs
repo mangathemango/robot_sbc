@@ -19,7 +19,9 @@ pub fn test_horizontal_arm() -> Sequence {
 pub fn full_movement_sequence() -> Sequence {
     Sequence::new("Full movement sequences")
         .then(setup())
+        .then(move_to_qr())
         .then(FindQr::new())
+        .then(move_from_qr_to_source_zone())
         // .then(Move::to(Landmark::CentralRightCrossing))
         // .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
         //     MotionPolicy { 
