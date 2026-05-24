@@ -25,7 +25,7 @@ impl Action for FindQr {
         self.timer += dt;
         if self.timer > self.period {
             self.timer = Duration::ZERO;
-            self.current_speed += 1;
+            self.current_speed += 5;
             self.current_direction *= -1;
         }
 
