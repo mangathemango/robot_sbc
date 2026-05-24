@@ -45,12 +45,14 @@ pub trait SerialMessage: Sized {
 }
 
 #[derive(Debug)]
-pub struct SerialDecoder<M> 
-where M: SerialMessage {
+pub struct SerialDecoder<M>
+where
+    M: SerialMessage,
+{
     frame: Vec<u8>,
     expected_len: Option<usize>,
-    _marker: PhantomData<M>
-}   
+    _marker: PhantomData<M>,
+}
 
 impl<M: SerialMessage> SerialDecoder<M> {
     pub fn new() -> Self {
@@ -60,7 +62,7 @@ impl<M: SerialMessage> SerialDecoder<M> {
             _marker: PhantomData,
         }
     }
-
+    
     pub fn push_byte(&mut self, byte: u8) -> Option<M> {
         self.frame.push(byte);
 
@@ -105,9 +107,20 @@ impl<M: SerialMessage> SerialDecoder<M> {
         let frame = std::mem::take(&mut self.frame);
         self.expected_len = None;
 
+        // Validate checksum
+        let checksum = frame[frame.len() - 1];
+
+        let calculated_checksum = frame[..frame.len() - 1]
+            .iter()
+            .fold(0u8, |acc, byte| acc ^ byte);
+
+        if checksum != calculated_checksum {
+            return None;
+        }
+
         match M::from_frame(&frame) {
             Ok(msg) => Some(msg),
-            Err(_) => None, // or reset / log if you want
+            Err(_) => None,
         }
     }
 }
