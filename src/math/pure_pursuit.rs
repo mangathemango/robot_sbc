@@ -24,7 +24,6 @@ impl PurePursuitController {
 
             let segment = end.position - start.position;
             let segment_length = segment.length();
-
             if segment_length <= f32::EPSILON {
                 continue;
             }
@@ -38,7 +37,6 @@ impl PurePursuitController {
             let a = direction.dot(direction);
             let b = 2.0 * f.dot(direction);
             let c = f.dot(f) - self.lookahead_distance.powi(2);
-
             let discriminant = b * b - 4.0 * a * c;
 
             // No intersection
@@ -47,14 +45,11 @@ impl PurePursuitController {
             }
 
             let discriminant_sqrt = discriminant.sqrt();
-
             let t1 = (-b - discriminant_sqrt) / (2.0 * a);
-
             let t2 = (-b + discriminant_sqrt) / (2.0 * a);
 
             // Choose the farther valid intersection
             let mut chosen_t = None;
-
             for t in [t1, t2] {
                 if t >= 0.0 && t <= segment_length {
                     chosen_t = Some(t);
@@ -63,14 +58,11 @@ impl PurePursuitController {
 
             if let Some(t) = chosen_t {
                 self.current_segment = i;
-
                 let position = start.position + direction * t;
-
                 // Interpolate rotation along segment
                 let progress = t / segment_length;
 
                 let rotation_delta = wrap_angle(end.rotation - start.rotation);
-
                 let rotation = wrap_angle(start.rotation + rotation_delta * progress);
 
                 return Pose { position, rotation };
