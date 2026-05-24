@@ -33,7 +33,7 @@ impl Landmark {
             },
 
             Landmark::SourceZone => Pose {
-                position: Vec2::new(0.15, 0.72),
+                position: Vec2::new(0.15, 0.80),
                 rotation: PI,
             },
 
