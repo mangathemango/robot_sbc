@@ -35,6 +35,11 @@ impl Pose {
         self
     }
 
+    pub fn rotation(mut self, rotation: f32) -> Pose {
+        self.rotation = rotation;
+        self
+    }
+
     pub fn to_components(&self) -> (Vec2, f32) {
         (self.position, self.rotation)
     }
