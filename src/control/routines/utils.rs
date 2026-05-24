@@ -10,7 +10,9 @@ use crate::{
 };
 
 pub fn setup() -> Sequence {
-    Sequence::new("Setting up").then(set_current_landmark(Landmark::Start))
+    Sequence::new("Setting up")
+        .then(set_current_landmark(Landmark::Start))
+        .then(OneShot::new(|| ROBOT.qr_state().reset()))
 }
 
 pub fn wait_for_qr() -> WaitUntil {
