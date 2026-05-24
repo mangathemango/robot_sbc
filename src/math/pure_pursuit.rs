@@ -2,8 +2,8 @@ use crate::math::{Pose, Route, utils::wrap_angle};
 
 #[derive(Debug, Clone)]
 pub struct PurePursuitController {
-    current_segment: usize,
-    lookahead_distance: f32,
+    pub current_segment: usize,
+    pub lookahead_distance: f32,
 }
 
 impl PurePursuitController {
@@ -14,7 +14,7 @@ impl PurePursuitController {
         }
     }
 
-    pub fn update(&mut self, route: &Route, current_pose: Pose) -> Pose {
+    pub fn update(&mut self, current_pose: Pose, route: &Route) -> Pose {
         let current_position = current_pose.position;
 
         // Iterate through remaining path segments

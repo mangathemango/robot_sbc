@@ -1,22 +1,22 @@
 use crate::{control::landmark::Landmark, math::{Pose, utils::wrap_angle}};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Route {
     pub points: Vec<Pose>,
 }
 
 impl Route {
-    pub fn from_landmarks(landmarks: Vec<Landmark>, spacing: f32) -> Self {
-        let waypoints = landmarks
-            .iter()
-            .map(|landmark| landmark.pose())
-            .collect();
-        Self::from_waypoints(waypoints, spacing)
+    pub fn new() -> Self {
+        Self::default()
     }
 
-    pub fn from_waypoints(waypoints: Vec<Pose>, spacing: f32) -> Self {
+    pub fn sample(&mut self, spacing: f32) {
+        self.points = Self::sample_points(&self.points, spacing);
+    }
+
+    pub fn sample_points(points: &Vec<Pose>, spacing: f32) -> Vec<Pose> {
         assert!(
-            waypoints.len() >= 2,
+            points.len() >= 2,
             "sample_path requires at least 2 waypoints"
         );
 
@@ -24,7 +24,7 @@ impl Route {
 
         let mut sampled_path = Vec::new();
 
-        for pair in waypoints.windows(2) {
+        for pair in points.windows(2) {
             let start = pair[0];
             let end = pair[1];
 
@@ -54,11 +54,14 @@ impl Route {
         }
 
         // Ensure final waypoint is included
-        sampled_path.push(*waypoints.last().unwrap());
-        Self {
-            points: sampled_path
-        }
+        sampled_path.push(*points.last().unwrap());
+
+        sampled_path
     }
+
+    pub fn push(&mut self, point: Pose) {
+        self.points.push(point);
+    } 
 
     pub fn len(&self) -> usize {
         self.points.len()

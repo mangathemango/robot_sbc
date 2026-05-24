@@ -9,68 +9,49 @@ use crate::{
         landmark::Landmark,
         motion::{MotionPolicy, MotionPolicyPreset},
     },
-    math::{Pose, Twist},
+    math::{Pose, Route, Twist},
 };
 
 #[derive(Debug, Clone, Default)]
 pub struct Move {
-    target_pose: Pose,
+    route: Route,
     motion_policy: MotionPolicy,
     policy_preset: MotionPolicyPreset,
-    mode: ControlMode,
 }
 
 impl Move {
-    pub fn to_pose(pose: Pose) -> Self {
+    pub fn start_from(start: Landmark) -> Self {
+        let mut route = Route::new();
+        route.push(start.pose());
         Self {
-            target_pose: pose,
+            route,
             ..Default::default()
         }
     }
 
-    pub fn to(landmark: Landmark) -> Self {
-        Self {
-            target_pose: landmark.pose(),
-            ..Default::default()
-        }
-    }
-
-    pub fn policy(mut self, preset: MotionPolicyPreset) -> Self {
-        self.policy_preset = preset;
-        self.motion_policy = preset.to_motion_policy();
+    pub fn to(mut self, landmark: Landmark) -> Self {
+        self.route.push(landmark.pose());
         self
     }
 
-    pub fn mode(mut self, mode: ControlMode) -> Self {
-        self.mode = mode;
+    pub fn policy(mut self, preset: MotionPolicyPreset) -> Self {
+        self.policy_preset = preset.clone();
+        self.motion_policy = preset.to_motion_policy();
         self
     }
 }
 
 impl Action for Move {
     fn start(&mut self) {
-        let current_pose = ROBOT.odometry_state().pose;
-        match self.mode {
-            ControlMode::Full => (),
-            ControlMode::RotateOnly => {
-                self.target_pose.position = current_pose.position;
-            }
-            ControlMode::TranslateOnly => {
-                self.target_pose.rotation = current_pose.rotation;
-            }
-        }
+        self.route.sample(self.motion_policy.pure_pursuit.lookahead_distance / 5.0);
     }
 
     fn update(&mut self, dt: Duration) {
         let current_pose = ROBOT.odometry_state().pose;
 
-        let (linear_error, angular_error) =
-            current_pose.difference(self.target_pose).to_components();
-
         // Get PID outputs from motion_policy
         let (mut linear_output, angular_output) =
-            self.motion_policy.update(linear_error, angular_error, dt);
-        let linear_output_speed = linear_output.length();
+            self.motion_policy.update(current_pose, &self.route, dt);
 
         // Rotate linear_output back to world space
         linear_output = linear_output.rotate(Vec2::from_angle(current_pose.rotation));
@@ -98,21 +79,12 @@ impl Display for Move {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(
             f,
-            "Moving to {} with policy {:?} and mode {:?}\n\nLinear PID: {}\n\nAngular PID: {}\n\nSettle time: {}ms",
-            self.target_pose,
+            "Moving to {:?} with policy {:?}\n\nLinear PID: {}\n\nAngular PID: {}\n\nSettle time: {}ms",
+            self.route.last(),
             self.policy_preset,
-            self.mode,
             self.motion_policy.linear_pid,
             self.motion_policy.angular_pid,
             self.motion_policy.settle_time.as_millis()
         )
     }
-}
-
-#[derive(Debug, Clone, Copy, Default)]
-pub enum ControlMode {
-    #[default]
-    Full,
-    TranslateOnly,
-    RotateOnly,
 }
