@@ -21,6 +21,7 @@ pub fn full_movement_sequence() -> Sequence {
         .then(setup())
         .then(move_to_qr())
         .then(FindQr::new())
+        .then(set_current_landmark(Landmark::QrZone))
         .then(move_from_qr_to_source_zone())
         // .then(Move::to(Landmark::CentralRightCrossing))
         // .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
