@@ -24,6 +24,7 @@ pub fn full_movement_sequence() -> Sequence {
         .then(set_oled_display_text_qr())
         .then(set_current_landmark(Landmark::QrZone))
         .then(move_from_qr_to_source_zone())
+        .then(Move::to(Landmark::Start))
         // .then(Move::to(Landmark::CentralRightCrossing))
         // .then(Move::to(Landmark::TemporaryStorageZone).policy(MotionPolicyPreset::Custom(
         //     MotionPolicy { 
