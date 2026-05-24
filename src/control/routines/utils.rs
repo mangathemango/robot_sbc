@@ -12,7 +12,7 @@ use crate::{
 pub fn setup() -> Sequence {
     Sequence::new("Setting up")
         .then(set_current_landmark(Landmark::Start))
-        .then(OneShot::new(|| ROBOT.qr_state().reset()))
+        .then(OneShot::new(|| ROBOT.qr_state_mut().reset()))
 }
 
 pub fn wait_for_qr() -> WaitUntil {
