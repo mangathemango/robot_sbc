@@ -1,0 +1,71 @@
+use crate::{control::landmark::Landmark, math::{Pose, utils::wrap_angle}};
+
+#[derive(Debug, Clone)]
+pub struct Route {
+    pub points: Vec<Pose>,
+}
+
+impl Route {
+    pub fn from_landmarks(landmarks: Vec<Landmark>, spacing: f32) -> Self {
+        let waypoints = landmarks
+            .iter()
+            .map(|landmark| landmark.pose())
+            .collect();
+        Self::from_waypoints(waypoints, spacing)
+    }
+
+    pub fn from_waypoints(waypoints: Vec<Pose>, spacing: f32) -> Self {
+        assert!(
+            waypoints.len() >= 2,
+            "sample_path requires at least 2 waypoints"
+        );
+
+        assert!(spacing > 0.0, "spacing must be greater than 0");
+
+        let mut sampled_path = Vec::new();
+
+        for pair in waypoints.windows(2) {
+            let start = pair[0];
+            let end = pair[1];
+
+            let delta = end.position - start.position;
+            let distance = delta.length();
+
+            // Prevent division weirdness
+            if distance <= f32::EPSILON {
+                continue;
+            }
+
+            let steps = (distance / spacing).ceil() as usize;
+
+            for i in 0..steps {
+                let t = i as f32 / steps as f32;
+
+                // Interpolate position
+                let position = start.position.lerp(end.position, t);
+
+                // Interpolate rotation properly
+                let rotation_delta = wrap_angle(end.rotation - start.rotation);
+
+                let rotation = wrap_angle(start.rotation + rotation_delta * t);
+
+                sampled_path.push(Pose { position, rotation });
+            }
+        }
+
+        // Ensure final waypoint is included
+        sampled_path.push(*waypoints.last().unwrap());
+        Self {
+            points: sampled_path
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.points.len()
+    }
+
+    pub fn last(&self) -> Option<&Pose> {
+        self.points.last()
+    }
+}
+
