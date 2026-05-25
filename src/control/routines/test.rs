@@ -1,29 +1,15 @@
-use std::{
-    f32::consts::{FRAC_PI_2, PI},
-    time::{Duration, Instant},
-};
-
-use glam::Vec2;
+use std::time::Duration;
 
 use crate::{
     ROBOT,
     control::{
         actions::{
             extend_arm::ExtendArm,
-            find_qr::FindQr,
             general::{OneShot, Sequence, WaitFor},
-            r#move::{Move},
+            r#move::Move,
         },
         landmark::Landmark,
-        routines::{
-            navigation::
-                set_current_landmark
-            ,
-            utils::{
-                beep, set_oled_display_text_qr, set_oled_display_text_start,
-                setup,
-            },
-        },
+        routines::utils::{beep, set_oled_display_text_start},
     },
 };
 
@@ -33,6 +19,20 @@ pub fn test_sequence() -> Sequence {
         .then(set_oled_display_text_start())
         .then(Move::start_from(Landmark::Start)
             .to(Landmark::QrZone)
+            .to(Landmark::SourceZone)
+            .to(Landmark::CentralRightCrossing)
+            .to(Landmark::TemporaryStorageZone)
+            .to(Landmark::UpperLeftTurn)
+            .to(Landmark::FinalProcessingZone)
+            .to(Landmark::UpperRightTurn)
+            .to(Landmark::QrZone)
+            .to(Landmark::SourceZone)
+            .to(Landmark::CentralRightCrossing)
+            .to(Landmark::TemporaryStorageZone)
+            .to(Landmark::UpperLeftTurn)
+            .to(Landmark::FinalProcessingZone)
+            .to(Landmark::UpperRightTurn)
+            .to(Landmark::Start)
         )
 }
 
