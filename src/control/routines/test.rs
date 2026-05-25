@@ -22,6 +22,7 @@ use crate::{
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
+        .then(RotateArm::idle())
         .then(movement_sequence())
 }
 
