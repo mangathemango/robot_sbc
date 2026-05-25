@@ -17,22 +17,40 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(set_oled_display_text_start())
-        .then(Move::start_from(Landmark::Start)
-            .to(Landmark::QrZone)
-            .to(Landmark::SourceZone)
-            .to(Landmark::CentralRightCrossing)
-            .to(Landmark::TemporaryStorageZone)
-            .to(Landmark::UpperLeftTurn)
-            .to(Landmark::FinalProcessingZone)
-            .to(Landmark::UpperRightTurn)
-            .to(Landmark::QrZone)
-            .to(Landmark::SourceZone)
-            .to(Landmark::CentralRightCrossing)
-            .to(Landmark::TemporaryStorageZone)
-            .to(Landmark::UpperLeftTurn)
-            .to(Landmark::FinalProcessingZone)
-            .to(Landmark::UpperRightTurn)
-            .to(Landmark::Start)
+        .then(
+            Move::start_from(Landmark::Start)
+                .to(Landmark::QrZone)
+                .to(Landmark::SourceZone),
+        )
+        .then(
+            Move::start_from(Landmark::SourceZone)
+                .to(Landmark::CentralRightCrossing)
+                .to(Landmark::TemporaryStorageZone),
+        )
+        .then(
+            Move::start_from(Landmark::TemporaryStorageZone)
+                .to(Landmark::UpperLeftTurn)
+                .to(Landmark::FinalProcessingZone),
+        )
+        .then(
+            Move::start_from(Landmark::FinalProcessingZone)
+                .to(Landmark::UpperRightTurn)
+                .to(Landmark::SourceZone)   
+        )
+        .then(
+            Move::start_from(Landmark::SourceZone)
+                .to(Landmark::CentralRightCrossing)
+                .to(Landmark::TemporaryStorageZone),
+        )
+        .then(
+            Move::start_from(Landmark::TemporaryStorageZone)
+                .to(Landmark::UpperLeftTurn)
+                .to(Landmark::FinalProcessingZone),
+        )
+        .then(
+            Move::start_from(Landmark::FinalProcessingZone)
+                .to(Landmark::UpperRightTurn)
+                .to(Landmark::Start)   
         )
 }
 
