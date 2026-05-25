@@ -9,12 +9,18 @@ use crate::{
             r#move::Move, rotate_arm::RotateArm,
         },
         landmark::Landmark,
-        routines::utils::{beep, set_oled_display_text_start},
+        routines::{calibration::calibrate_at_temporary_storage_zone, utils::{beep, set_oled_display_text_start}},
     },
 };
 
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
+        .then(beep())
+        .then(calibrate_at_temporary_storage_zone())
+}
+
+pub fn movement_sequence() -> Sequence {
+    Sequence::new("Movement Sequence")
         .then(beep())
         .then(set_oled_display_text_start())
         // .then(RotateArm::idle())

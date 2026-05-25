@@ -50,10 +50,22 @@ fn run() -> Result<(), io::Error> {
                         ROBOT.stm32_controller().beep();
                     }
                     KeyCode::Char('z') => {
-                        ROBOT.stm32_controller().set_claw_servo(0);
+                        ROBOT.stm32_controller().set_claw_servo(8);
                     }
                     KeyCode::Char('x') => {
-                        ROBOT.stm32_controller().set_claw_servo(180);
+                        ROBOT.stm32_controller().set_claw_servo(160);
+                    }
+                    KeyCode::Char('c') => {
+                        ROBOT.stm32_controller().set_yaw_servo(180);
+                    }
+                    KeyCode::Char('v') => {
+                        ROBOT.stm32_controller().set_yaw_servo(65);
+                    }
+                    KeyCode::Char('a') => {
+                        ROBOT.stm32_controller().set_horizontal_arm_position(1550);
+                    }
+                    KeyCode::Char('s') => {
+                        ROBOT.stm32_controller().set_horizontal_arm_position(0);
                     }
                     _ => ()
                 };
