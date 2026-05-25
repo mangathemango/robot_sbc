@@ -18,16 +18,18 @@ pub struct Move {
     linear_pid: PidController,
     angular_pid: PidController,
     settle_time: Duration,
+    max_speed: f32,
 }
 
 impl Default for Move {
     fn default() -> Self {
         Self {
             route: Route::new(),
-            pure_pursuit: PurePursuitController::new(0.01),
-            linear_pid: PidController::new(1.0, 0.0, 0.2, 0.001, 0.0),
+            pure_pursuit: PurePursuitController::new(0.005),
+            linear_pid: PidController::new(6.0, 0.0, 0.2, 0.001, 0.0),
             angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 10.0, 1.0),
             settle_time: Duration::from_millis(500),
+            max_speed: 0.02
         }
     }
 }
@@ -67,7 +69,8 @@ impl Action for Move {
 
         // Get linear velocity vector using PID
         let linear_direction = linear_error.normalize_or_zero();
-        let linear_output_speed = self.linear_pid.update(linear_error.length(), dt);
+        let linear_output_speed = self.linear_pid.update(linear_error.length(), dt)
+            .clamp(0.0, self.max_speed);
         let linear_output = (linear_direction * linear_output_speed)
             .rotate(Vec2::from_angle(current_pose.rotation));
 
