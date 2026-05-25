@@ -6,7 +6,6 @@ use crate::{
     ROBOT,
     control::{
         actions::{Action, rotate_arm::ArmRotationPreset},
-        motion::{MotionPolicy, MotionPolicyPreset},
     },
     devices::maixcam::circle::{MaixcamCircle, MaixcamCircleColor},
     math::{PidController, Pose, Twist},
