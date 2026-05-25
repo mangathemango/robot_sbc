@@ -24,18 +24,18 @@ impl Default for Move {
     fn default() -> Self {
         Self {
             route: Route::new(),
-            pure_pursuit: PurePursuitController::new(0.02),
+            pure_pursuit: PurePursuitController::new(0.01),
             linear_pid: PidController::new(1.0, 0.0, 0.2, 0.001, 0.0),
-            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
+            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 10.0, 1.0),
             settle_time: Duration::from_millis(500),
         }
     }
 }
 
 impl Move {
-    pub fn start_from(start: Landmark) -> Self {
+    pub fn start_from(landmark: Landmark) -> Self {
         let mut route = Route::new();
-        route.push(start.pose());
+        route.push(landmark.pose());
         Self {
             route,
             ..Default::default()
@@ -50,6 +50,7 @@ impl Move {
 
 impl Action for Move {
     fn start(&mut self) {
+        ROBOT.odometry_state_mut().set_current_pose(*self.route.first().unwrap());
         self.route.sample(self.pure_pursuit.lookahead_distance / 5.0);
     }
 

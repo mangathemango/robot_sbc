@@ -67,6 +67,10 @@ impl Route {
         self.points.len()
     }
 
+    pub fn first(&self) -> Option<&Pose> {
+        self.points.first()
+    }
+
     pub fn last(&self) -> Option<&Pose> {
         self.points.last()
     }

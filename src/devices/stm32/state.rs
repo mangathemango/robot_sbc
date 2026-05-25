@@ -42,6 +42,7 @@ impl Stm32State {
         match command {
             Stm32Command::SetWheelTargetVelocities { velocities } => {
                 self.target_wheel_velocities = velocities;
+                self.actual_wheel_velocities = velocities;
             }
             Stm32Command::SetClawServoAngle { angle } => {
                 self.claw_servo_current_angle = angle;

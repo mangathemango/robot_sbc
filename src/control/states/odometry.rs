@@ -62,10 +62,13 @@ impl OdometryState {
         self.current_pose.rotation = wrap_angle(gyro_state.yaw - self.gyro_offset);
     }
 
-    pub fn set_current_landmark(&mut self, landmark: Landmark) {
-        let landmark_pose = landmark.pose();
+    pub fn set_current_pose(&mut self, pose: Pose) {
         let gyro_state = ROBOT.gyro_state();
-        self.current_pose = landmark_pose;
-        self.gyro_offset = wrap_angle(gyro_state.yaw - landmark_pose.rotation);
+        self.current_pose = pose;
+        self.gyro_offset = wrap_angle(gyro_state.yaw - pose.rotation);
+    }
+
+    pub fn set_current_landmark(&mut self, landmark: Landmark) {
+        self.set_current_pose(landmark.pose());
     }
 }

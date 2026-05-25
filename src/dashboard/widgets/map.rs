@@ -26,7 +26,7 @@ fn build_pose_map(pose: Pose, target_pose: Pose, size: usize) -> String {
     let robot_y = (pose.position.y * 30.0 / LANDMARK_SCALE * 0.6).round() as isize;
 
     let target_x = (-target_pose.position.x * 60.0 / LANDMARK_SCALE * 0.6).round() as isize;
-    let target_y = (target_pose.position.y * 60.0 / LANDMARK_SCALE * 0.6).round() as isize;
+    let target_y = (target_pose.position.y * 30.0 / LANDMARK_SCALE * 0.6).round() as isize;
 
     let mut rows = Vec::with_capacity(height);
     for row in (0..height as isize).rev() {
