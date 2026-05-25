@@ -25,8 +25,8 @@ impl Default for Move {
             pure_pursuit: PurePursuitController::new(0.005),
             linear_pid: PidController::new(6.0, 0.0, 0.2, 0.001, 0.0),
             angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.1, 1.0),
-            settle_time: Duration::from_millis(500),
-            max_speed: 0.012,
+            settle_time: Duration::from_millis(1000),
+            max_speed: 0.020,
         }
     }
 }
