@@ -35,8 +35,13 @@ impl Pose {
         self
     }
 
-    pub fn rotation(mut self, rotation: f32) -> Pose {
+    pub fn with_rotation(mut self, rotation: f32) -> Pose {
         self.rotation = rotation;
+        self
+    }
+
+    pub fn with_position(mut self, position: Vec2) -> Pose {
+        self.position = position;
         self
     }
 
