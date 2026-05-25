@@ -23,7 +23,8 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(RotateArm::idle())
-        .then(movement_sequence())
+        .then(LiftArm::to_position(10000))
+        // .then(movement_sequence())
 }
 
 fn reset() -> Sequence {
