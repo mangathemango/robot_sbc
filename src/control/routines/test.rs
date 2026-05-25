@@ -26,7 +26,7 @@ pub fn test_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::SourceZone)
                 .to(Landmark::CentralRightCrossing)
-                .to(Landmark::TemporaryStorageZone),
+                .linearly_then_angularly_to(Landmark::TemporaryStorageZone),
         )
         .then(
             Move::start_from(Landmark::TemporaryStorageZone)
@@ -41,7 +41,7 @@ pub fn test_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::SourceZone)
                 .to(Landmark::CentralRightCrossing)
-                .to(Landmark::TemporaryStorageZone),
+                .linearly_then_angularly_to(Landmark::TemporaryStorageZone),
         )
         .then(
             Move::start_from(Landmark::TemporaryStorageZone)
