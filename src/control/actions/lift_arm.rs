@@ -33,7 +33,7 @@ impl LiftArm {
         Self::to_preset(ArmLiftPreset::Source)
     }
     pub fn to_storage() -> Self {
-        Self::to_preset(ArmLiftPreset::Storage)
+        Self::to_preset(ArmLiftPreset::StoragePlacing)
     }
 
     pub fn to_ground() -> Self {
@@ -67,7 +67,8 @@ impl Display for LiftArm {
 #[derive(Debug, Clone, Copy)]
 pub enum ArmLiftPreset {
     Up,
-    Storage,
+    StoragePlacing,
+    StorageGrabbing,
     Source,
     Ground,
     Stack,
@@ -77,10 +78,11 @@ impl ArmLiftPreset {
     pub fn to_position(&self) -> u16 {
         match self {
             ArmLiftPreset::Up => 0,
-            ArmLiftPreset::Storage => 6000,
-            ArmLiftPreset::Source => 5000,
+            ArmLiftPreset::StoragePlacing => 0,
+            ArmLiftPreset::StorageGrabbing => 7500,
             ArmLiftPreset::Ground => 36400,
-            ArmLiftPreset::Stack => 2000,
+            ArmLiftPreset::Source => todo!("Needs checking"),
+            ArmLiftPreset::Stack => todo!("Needs checking"),
         }
     }
 }

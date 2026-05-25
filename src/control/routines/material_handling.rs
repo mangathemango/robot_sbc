@@ -1,8 +1,10 @@
+use std::time::Duration;
+
 use crate::{
     ROBOT,
     control::actions::{
         extend_arm::{ExtendArm, RetractArm},
-        general::{RuntimeSequence, Sequence, WaitUntil},
+        general::{RuntimeSequence, Sequence, WaitFor, WaitUntil},
         lift_arm::{LiftArm, LowerArm},
         rotate_arm::RotateArm,
         rotate_claw::RotateClaw,
@@ -16,9 +18,9 @@ pub fn pick_up_all_materials_from_source_1() -> RuntimeSequence {
 
         let mut sequence = Sequence::new("Picking up materials from source (First sequence)");
         if let Some(queue) = queue {
-            queue.into_iter().for_each(|color| {
+            queue.into_iter().enumerate.for_each(|(index, color)| {
                 sequence.enqueue(wait_and_pick_up_material_from_source(color));
-                sequence.enqueue(place_material_into_storage(color));
+                sequence.enqueue(place_material_into_storage(index as u8));
             });
         }
         sequence
@@ -31,9 +33,9 @@ pub fn pick_up_all_materials_from_source_2() -> RuntimeSequence {
 
         let mut sequence = Sequence::new("Picking up materials from source (Second sequence)");
         if let Some(queue) = queue {
-            queue.into_iter().for_each(|color| {
+            queue.into_iter().enumerate.for_each(|(index, color)| {
                 sequence.enqueue(wait_and_pick_up_material_from_source(color));
-                sequence.enqueue(place_material_into_storage(color));
+                sequence.enqueue(place_material_into_storage(index as u8));
             });
         }
         sequence
@@ -42,7 +44,7 @@ pub fn pick_up_all_materials_from_source_2() -> RuntimeSequence {
 
 pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Waiting to pick up {:?} material from source", color).as_str())
-        .then(LiftArm::up())
+        .then(LiftArm::to_source())
         .then(RetractArm::back())
         .then(RotateClaw::open())
         .then(RotateArm::to_source())
@@ -67,9 +69,9 @@ pub fn pick_up_all_materials_from_ground_2() -> RuntimeSequence {
 
         let mut sequence = Sequence::new("Placing materials on the ground (Second sequence)");
         if let Some(queue) = queue {
-            queue.into_iter().for_each(|color| {
+            queue.into_iter().enumerate.for_each(|(index, color)| {
                 sequence.enqueue(grab_material_from_ground(color));
-                sequence.enqueue(place_material_into_storage(color));
+                sequence.enqueue(place_material_into_storage(index as u8));
             });
         }
         sequence
@@ -82,9 +84,9 @@ pub fn place_all_materials_on_ground_2() -> RuntimeSequence {
 
         let mut sequence = Sequence::new("Placing all materials on the ground (Second sequence)");
         if let Some(queue) = queue {
-            queue.into_iter().for_each(|color| {
-                sequence.enqueue(grab_material_from_storage(color));
-                sequence.enqueue(place_material_ground(color));
+            queue.into_iter().enumerate.for_each(|(index, color)| {
+                sequence.enqueue(grab_material_from_storage(index as u8));
+                sequence.enqueue(place_material_stacked(color));
             });
         }
         sequence
@@ -97,8 +99,8 @@ pub fn place_all_materials_stacked() -> RuntimeSequence {
 
         let mut sequence = Sequence::new("Stacking all materials");
         if let Some(queue) = queue {
-            queue.into_iter().for_each(|color| {
-                sequence.enqueue(grab_material_from_storage(color));
+            queue.into_iter().enumerate.for_each(|(index, color)| {
+                sequence.enqueue(grab_material_from_storage(index as u8));
                 sequence.enqueue(place_material_stacked(color));
             });
         }
@@ -112,9 +114,9 @@ pub fn pick_up_all_materials_from_ground_1() -> RuntimeSequence {
 
         let mut sequence = Sequence::new("Placing materials on the ground (First sequence)");
         if let Some(queue) = queue {
-            queue.into_iter().for_each(|color| {
+            queue.into_iter().enumerate().for_each(|(index, color)| {
                 sequence.enqueue(grab_material_from_ground(color));
-                sequence.enqueue(place_material_into_storage(color));
+                sequence.enqueue(place_material_into_storage(index as u8));
             });
         }
         sequence
@@ -127,8 +129,8 @@ pub fn place_all_materials_on_ground_1() -> RuntimeSequence {
 
         let mut sequence = Sequence::new("Placing materials on the ground (First sequence)");
         if let Some(queue) = queue {
-            queue.into_iter().for_each(|color| {
-                sequence.enqueue(grab_material_from_storage(color));
+            queue.into_iter().enumerate().for_each(|(index,color)| {
+                sequence.enqueue(grab_material_from_storage(index as u8));
                 sequence.enqueue(place_material_ground(color));
             });
         }
@@ -147,14 +149,14 @@ fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
         .then(LiftArm::up())
 }
 
-fn grab_material_from_storage(color: MaixcamCircleColor) -> Sequence {
-    Sequence::new(format!("Grabbing {:?} material from storage", color).as_str())
+fn grab_material_from_storage(index: u8) -> Sequence {
+    Sequence::new(format!("Grabbing material from storage {}", index).as_str())
         .then(LiftArm::up())
         .then(RetractArm::back())
         .then(RotateClaw::open())
-        .then(RotateArm::to_storage(color))
+        .then(RotateArm::to_storage(index))
         .then(LowerArm::to_storage())
-        .then(ExtendArm::to_storage(color))
+        .then(ExtendArm::to_storage(index))
         .then(RotateClaw::close())
         .then(LiftArm::up())
 }
@@ -183,14 +185,13 @@ fn place_material_stacked(color: MaixcamCircleColor) -> Sequence {
         .then(RetractArm::back())
 }
 
-fn place_material_into_storage(color: MaixcamCircleColor) -> Sequence {
-    Sequence::new(format!("Placing {:?} material into storage", color).as_str())
+fn place_material_into_storage(index: u8) -> Sequence {
+    Sequence::new(format!("Placing material into storage {}", index).as_str())
         .then(RotateClaw::close())
         .then(LiftArm::up())
-        .then(RotateArm::to_storage(color))
-        .then(ExtendArm::to_storage(color))
-        .then(LowerArm::to_storage())
+        .then(WaitFor::new(Duration::from_millis(1000)))
+        .then(RotateArm::to_storage(index))
+        .then(ExtendArm::to_storage(index))
+        .then(WaitFor::new(Duration::from_millis(1000)))
         .then(RotateClaw::open())
-        .then(RetractArm::back())
-        .then(LiftArm::up())
 }

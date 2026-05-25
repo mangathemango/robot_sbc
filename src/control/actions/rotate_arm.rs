@@ -22,8 +22,8 @@ impl RotateArm {
         Self::to_angle(target_position.to_angle())
     }
 
-    pub fn to_storage(color: MaixcamCircleColor) -> Self {
-        Self::to_preset(ArmRotationPreset::Storage(color))
+    pub fn to_storage(index: u8) -> Self {
+        Self::to_preset(ArmRotationPreset::Storage(index))
     }
 
     pub fn to_placement(color: MaixcamCircleColor) -> Self {
@@ -67,7 +67,7 @@ impl Display for RotateArm {
 pub enum ArmRotationPreset {
     #[default]
     Idle,
-    Storage(MaixcamCircleColor),
+    Storage(u8),
     Placement(MaixcamCircleColor),
     Calibration,
 }
@@ -75,18 +75,19 @@ pub enum ArmRotationPreset {
 impl ArmRotationPreset {
     pub fn to_angle(&self) -> u8 {
         match self {
-            Self::Idle => 165,
-            Self::Storage(color) => match color {
-                MaixcamCircleColor::Blue => 10,
-                MaixcamCircleColor::Green => 20,
-                MaixcamCircleColor::Red => 30,
+            Self::Idle => 180,
+            Self::Storage(index) => match index {
+                0 => 129,
+                1 => 152,
+                2 => 163,
+                _ => 180
             },
             Self::Placement(color) => match color {
-                MaixcamCircleColor::Blue => 40,
-                MaixcamCircleColor::Green => 50,
-                MaixcamCircleColor::Red => 60,
+                MaixcamCircleColor::Blue => todo!("Needs checking"),
+                MaixcamCircleColor::Green => todo!("Needs checking"),
+                MaixcamCircleColor::Red => todo!("Needs checking"),
             },
-            Self::Calibration => 43,
+            Self::Calibration => 65,
         }
     }
 

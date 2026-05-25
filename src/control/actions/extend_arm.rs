@@ -1,5 +1,7 @@
 use std::fmt::Display;
 
+use rand::seq::index;
+
 use crate::{ROBOT, control::actions::Action, devices::maixcam::circle::MaixcamCircleColor};
 
 pub type RetractArm = ExtendArm;
@@ -25,12 +27,12 @@ impl ExtendArm {
         }
     }
 
-    pub fn to_storage(color: MaixcamCircleColor) -> Self {
-        Self::to_preset(ArmExtendPreset::Storage(color))
+    pub fn to_storage(index: u8) -> Self {
+        Self::to_preset(ArmExtendPreset::StoragePlacing(index))
     }
 
     pub fn to_placement(color: MaixcamCircleColor) -> Self {
-        Self::to_preset(ArmExtendPreset::Placement(color))
+        Self::to_preset(ArmExtendPreset::GroundPlacement(color))
     }
 
     pub fn back() -> Self {
@@ -60,23 +62,31 @@ impl Display for ExtendArm {
 #[derive(Debug, Clone, Copy)]
 pub enum ArmExtendPreset {
     Back,
-    Storage(MaixcamCircleColor),
-    Placement(MaixcamCircleColor),
+    StoragePlacing(u8),
+    StorageGrabbing(u8),
+    GroundPlacement(MaixcamCircleColor),
 }
 
 impl ArmExtendPreset {
     pub fn to_position(&self) -> u16 {
         match self {
-            Self::Back => 0,
-            Self::Storage(color) => match color {
-                MaixcamCircleColor::Green => 1000,
-                MaixcamCircleColor::Blue => 2000,
-                MaixcamCircleColor::Red => 3000,
+            Self::Back => 4450,
+            Self::StoragePlacing(index) => match *index {
+                0 => 4450,
+                1 => 3600,
+                2 => 1900,
+                _ => 0
             },
-            Self::Placement(color) => match color {
-                MaixcamCircleColor::Blue => 8000,
-                MaixcamCircleColor::Green => 2000,
-                MaixcamCircleColor::Red => 8000,
+            Self::StorageGrabbing(index) => match *index {
+                0 => 4600,
+                1 => 3650,
+                2 => 2000,
+                _ => 0
+            },
+            Self::GroundPlacement(color) => match color {
+                MaixcamCircleColor::Blue => todo!("Needs checking"),
+                MaixcamCircleColor::Green => todo!("Needs checking"),
+                MaixcamCircleColor::Red => todo!("Needs checking"),
             },
         }
     }
