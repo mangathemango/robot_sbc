@@ -7,7 +7,7 @@ use crate::math::Pose;
 
 pub fn draw_map(f: &mut Frame, area: Rect) {
     let odometry_state = ROBOT.odometry_state();
-    let map_text = build_pose_map(&odometry_state.pose, 21);
+    let map_text = build_pose_map(odometry_state.current_pose, odometry_state.target_pose,21);
     let text = format!(
         "{}",
         map_text
@@ -16,7 +16,7 @@ pub fn draw_map(f: &mut Frame, area: Rect) {
     paragraph(f, area, "MAP", text);
 }
 
-fn build_pose_map(pose: &Pose, size: usize) -> String {
+fn build_pose_map(pose: Pose, target_pose: Pose, size: usize) -> String {
     let height = size.max(5) | 1;
     let width = height * 2;
     let half_w = (width / 2) as isize;
@@ -24,6 +24,9 @@ fn build_pose_map(pose: &Pose, size: usize) -> String {
 
     let robot_x = (-pose.position.x * 60.0 / LANDMARK_SCALE * 0.6).round() as isize;
     let robot_y = (pose.position.y * 30.0 / LANDMARK_SCALE * 0.6).round() as isize;
+
+    let target_x = (-target_pose.position.x * 60.0 / LANDMARK_SCALE * 0.6).round() as isize;
+    let target_y = (target_pose.position.y * 60.0 / LANDMARK_SCALE * 0.6).round() as isize;
 
     let mut rows = Vec::with_capacity(height);
     for row in (0..height as isize).rev() {
@@ -35,6 +38,8 @@ fn build_pose_map(pose: &Pose, size: usize) -> String {
                 'X'
             } else if x == 0 && y == 0 {
                 '+'
+            } else if x == target_x && y == target_y {
+                'O'
             } else {
                 '_'
             };

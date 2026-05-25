@@ -54,7 +54,7 @@ impl Action for Move {
     }
 
     fn update(&mut self, dt: Duration) {
-        let current_pose = ROBOT.odometry_state().pose;
+        let current_pose = ROBOT.odometry_state().current_pose;
 
         // Get target pose using Pure Pursuit algorithm
         let target_pose = self.pure_pursuit.update(current_pose, &self.route);
@@ -76,6 +76,9 @@ impl Action for Move {
         // Set velocity to the robot
         let target_twist = Twist::new(linear_output, angular_output);
         ROBOT.stm32_controller().set_twist(target_twist);
+
+        // Set target_pose to odometry state for debugging
+        ROBOT.odometry_state_mut().target_pose = target_pose;
     }
 
     fn is_finished(&self) -> bool {

@@ -4,9 +4,7 @@ use glam::Vec2;
 
 use crate::{
     ROBOT,
-    control::{
-        actions::{Action, rotate_arm::ArmRotationPreset},
-    },
+    control::actions::{Action, rotate_arm::ArmRotationPreset},
     devices::maixcam::circle::{MaixcamCircle, MaixcamCircleColor},
     math::{PidController, Pose, Twist},
 };
@@ -51,7 +49,7 @@ impl Action for CalibratePlacement {
     }
 
     fn update(&mut self, dt: Duration) {
-        let current_rotation = ROBOT.odometry_state().pose.rotation;
+        let current_rotation = ROBOT.odometry_state().current_pose.rotation;
         let maixcam_state = ROBOT.maixcam_state();
         self.chosen_circle = maixcam_state.find_priority_ring(&[
             MaixcamCircleColor::Green,
@@ -86,7 +84,7 @@ impl Action for CalibratePlacement {
 
             linear_correction.y *= -1.0;
             linear_correction = linear_correction.rotate(Vec2::from_angle(FRAC_PI_2));
-            
+
             let angular_correction = self.angular_pid.update(angular_error, dt);
 
             let target_twist = Twist::new(linear_correction, angular_correction);
@@ -99,8 +97,8 @@ impl Action for CalibratePlacement {
     }
 
     fn is_finished(&self) -> bool {
-        self.linear_pid.is_settled_for(Duration::from_millis(1000)) &&
-        self.angular_pid.is_settled_for(Duration::from_millis(100))
+        self.linear_pid.is_settled_for(Duration::from_millis(1000))
+            && self.angular_pid.is_settled_for(Duration::from_millis(100))
     }
 }
 

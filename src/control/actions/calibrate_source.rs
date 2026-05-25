@@ -8,9 +8,7 @@ use glam::Vec2;
 
 use crate::{
     ROBOT,
-    control::{
-        actions::Action,
-    },
+    control::actions::Action,
     devices::maixcam::circle::MaixcamCircleColor,
     math::{PidController, Pose, Twist},
 };
@@ -94,7 +92,7 @@ impl Action for CalibrateSource {
                     return;
                 }
                 if let Some(circle) = circle {
-                    let current_rotation = ROBOT.odometry_state().pose.rotation;
+                    let current_rotation = ROBOT.odometry_state().current_pose.rotation;
                     // Move the robot linearly so that the circle ends up in the target position while keeping the initial rotation stable
                     let current_state = Pose {
                         position: circle.position,
@@ -126,9 +124,9 @@ impl Action for CalibrateSource {
     }
 
     fn is_finished(&self) -> bool {
-        self.state == CalibrateState::MovingToTarget && 
-        self.linear_pid.is_settled_for(Duration::from_millis(1000)) &&
-        self.angular_pid.is_settled_for(Duration::from_millis(100))
+        self.state == CalibrateState::MovingToTarget
+            && self.linear_pid.is_settled_for(Duration::from_millis(1000))
+            && self.angular_pid.is_settled_for(Duration::from_millis(100))
     }
 }
 

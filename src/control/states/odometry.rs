@@ -27,7 +27,8 @@ pub fn spawn_odometry_thread() {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct OdometryState {
     pub twist: Twist,
-    pub pose: Pose,
+    pub current_pose: Pose,
+    pub target_pose: Pose,
     pub gyro_offset: f32,
     /// Delta time for FPS calculation
     pub dt: std::time::Duration,
@@ -55,16 +56,16 @@ impl OdometryState {
         self.twist = MecanumVelocities::new(vfl, vfr, vrl, vrr).to_twist();
 
         let translation =
-            (self.twist.linear * dt.as_secs_f32()).rotate(Vec2::from_angle(-self.pose.rotation));
+            (self.twist.linear * dt.as_secs_f32()).rotate(Vec2::from_angle(-self.current_pose.rotation));
 
-        self.pose.position += translation;
-        self.pose.rotation = wrap_angle(gyro_state.yaw - self.gyro_offset);
+        self.current_pose.position += translation;
+        self.current_pose.rotation = wrap_angle(gyro_state.yaw - self.gyro_offset);
     }
 
     pub fn set_current_landmark(&mut self, landmark: Landmark) {
         let landmark_pose = landmark.pose();
         let gyro_state = ROBOT.gyro_state();
-        self.pose = landmark_pose;
+        self.current_pose = landmark_pose;
         self.gyro_offset = wrap_angle(gyro_state.yaw - landmark_pose.rotation);
     }
 }
