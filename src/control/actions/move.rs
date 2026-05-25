@@ -22,11 +22,11 @@ impl Default for Move {
     fn default() -> Self {
         Self {
             route: Route::new(),
-            pure_pursuit: PurePursuitController::new(0.005),
+            pure_pursuit: PurePursuitController::new(0.007),
             linear_pid: PidController::new(6.0, 0.0, 0.2, 0.001, 0.0),
-            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 10.0, 1.0),
+            angular_pid: PidController::new(-0.000, -0.0005, -0.0005, 10.0, 1.0),
             settle_time: Duration::from_millis(500),
-            max_speed: 0.02,
+            max_speed: 0.005,
         }
     }
 }

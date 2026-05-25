@@ -57,10 +57,7 @@ impl PidController {
     pub fn update(&mut self, current_error: f32, dt: Duration) -> f32 {
         // Check if error is in tolerance range
         if current_error.abs() < self.tolerance {
-            self.last_error = current_error;
-            self.integral = 0.0;
             self.settled_duration += dt;
-            return 0.0;
         } else {
             self.settled_duration = Duration::ZERO;
         }

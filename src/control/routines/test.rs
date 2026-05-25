@@ -6,7 +6,7 @@ use crate::{
         actions::{
             extend_arm::ExtendArm,
             general::{OneShot, Sequence, WaitFor},
-            r#move::Move,
+            r#move::Move, rotate_arm::RotateArm,
         },
         landmark::Landmark,
         routines::utils::{beep, set_oled_display_text_start},
@@ -17,6 +17,7 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(set_oled_display_text_start())
+        .then(RotateArm::idle())
         .then(
             Move::start_from(Landmark::Start)
                 .to(Landmark::QrZone)
