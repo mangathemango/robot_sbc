@@ -4,12 +4,18 @@ use crate::{
     ROBOT,
     control::{
         actions::{
-            extend_arm::ExtendArm,
+            extend_arm::{ExtendArm, RetractArm},
             general::{OneShot, Sequence, WaitFor},
-            r#move::Move, rotate_arm::RotateArm,
+            lift_arm::{LiftArm, LowerArm},
+            r#move::Move,
+            rotate_arm::RotateArm,
+            rotate_claw::RotateClaw,
         },
         landmark::Landmark,
-        routines::{calibration::calibrate_at_temporary_storage_zone, utils::{beep, set_oled_display_text_start}},
+        routines::{
+            calibration::calibrate_at_temporary_storage_zone,
+            utils::{beep, set_oled_display_text_start},
+        },
     },
 };
 
@@ -17,6 +23,13 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(movement_sequence())
+}
+
+fn reset() -> Sequence {
+    Sequence::new("Resetting...")
+        .then(LiftArm::up())
+        .then(RotateArm::to_calibration())
+        .then(ExtendArm::forward())
 }
 
 pub fn movement_sequence() -> Sequence {
@@ -42,7 +55,7 @@ pub fn movement_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::FinalProcessingZone)
                 .to(Landmark::UpperRightTurn)
-                .to(Landmark::SourceZone)   
+                .to(Landmark::SourceZone),
         )
         .then(
             Move::start_from(Landmark::SourceZone)
@@ -57,7 +70,7 @@ pub fn movement_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::FinalProcessingZone)
                 .to(Landmark::UpperRightTurn)
-                .to(Landmark::Start)   
+                .to(Landmark::Start),
         )
 }
 

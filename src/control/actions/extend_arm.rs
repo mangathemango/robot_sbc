@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::{fmt::Display, time::Duration};
 
 use rand::seq::index;
 
@@ -10,13 +10,16 @@ pub type RetractArm = ExtendArm;
 pub struct ExtendArm {
     target_position: u16,
     preset: Option<ArmExtendPreset>,
+    stable_time: Duration,
+    timer: Duration,
 }
 
 impl ExtendArm {
     pub fn to_position(position: u16) -> Self {
         ExtendArm {
             target_position: position,
-            preset: None,
+            stable_time: Duration::from_millis(500),
+            ..Default::default()
         }
     }
 
@@ -24,11 +27,21 @@ impl ExtendArm {
         ExtendArm {
             target_position: preset.to_position(),
             preset: Some(preset),
+            stable_time: Duration::from_millis(500),
+            ..Default::default()
         }
     }
 
-    pub fn to_storage(index: u8) -> Self {
+    pub fn to_calibration() -> Self {
+        Self::to_preset(ArmExtendPreset::Calibration)
+    }
+
+    pub fn to_storage_placing(index: u8) -> Self {
         Self::to_preset(ArmExtendPreset::StoragePlacing(index))
+    }
+
+    pub fn to_storage_grabbing(index: u8) -> Self {
+        Self::to_preset(ArmExtendPreset::StorageGrabbing(index))
     }
 
     pub fn to_placement(color: MaixcamCircleColor) -> Self {
@@ -38,18 +51,27 @@ impl ExtendArm {
     pub fn back() -> Self {
         Self::to_preset(ArmExtendPreset::Back)
     }
+
+    pub fn forward() -> Self {
+        Self::to_preset(ArmExtendPreset::Forward)
+    }
 }
 
 impl Action for ExtendArm {
-    fn start(&mut self) {
+    fn update(&mut self, dt: Duration) {
         let stm32_controller = ROBOT.stm32_controller();
         stm32_controller.set_horizontal_arm_position(self.target_position);
+        if self
+            .target_position
+            .abs_diff(ROBOT.stm32_state().horizontal_arm_position)
+            < 100
+        {
+            self.timer += dt;
+        }
     }
 
     fn is_finished(&self) -> bool {
-        self.target_position
-            .abs_diff(ROBOT.stm32_state().horizontal_arm_position)
-            < 10
+        self.timer > self.stable_time
     }
 }
 
@@ -62,6 +84,8 @@ impl Display for ExtendArm {
 #[derive(Debug, Clone, Copy)]
 pub enum ArmExtendPreset {
     Back,
+    Forward,
+    Calibration,
     StoragePlacing(u8),
     StorageGrabbing(u8),
     GroundPlacement(MaixcamCircleColor),
@@ -70,18 +94,20 @@ pub enum ArmExtendPreset {
 impl ArmExtendPreset {
     pub fn to_position(&self) -> u16 {
         match self {
+            Self::Forward => 0,
             Self::Back => 4450,
+            Self::Calibration => 2000,
             Self::StoragePlacing(index) => match *index {
                 0 => 4450,
                 1 => 3600,
                 2 => 1900,
-                _ => 0
+                _ => 0,
             },
             Self::StorageGrabbing(index) => match *index {
-                0 => 4600,
+                0 => 4640,
                 1 => 3650,
                 2 => 2000,
-                _ => 0
+                _ => 0,
             },
             Self::GroundPlacement(color) => match color {
                 MaixcamCircleColor::Blue => todo!("Needs checking"),

@@ -34,6 +34,10 @@ impl RotateArm {
         Self::to_preset(ArmRotationPreset::Calibration)
     }
 
+    pub fn to_calibration() -> Self {
+        Self::to_preset(ArmRotationPreset::Calibration)
+    }
+
     pub fn idle() -> Self {
         Self::to_preset(ArmRotationPreset::Idle)
     }
@@ -47,11 +51,13 @@ impl Action for RotateArm {
     }
 
     fn update(&mut self, dt: Duration) {
+        let stm32_controller = ROBOT.stm32_controller();
+        stm32_controller.set_yaw_servo(self.target_angle);
         self.elapsed_time += dt
     }
 
     fn is_finished(&self) -> bool {
-        true
+        self.elapsed_time > Duration::from_millis(500)
     }
 
     fn stop(&mut self) {}
@@ -87,7 +93,7 @@ impl ArmRotationPreset {
                 MaixcamCircleColor::Green => todo!("Needs checking"),
                 MaixcamCircleColor::Red => todo!("Needs checking"),
             },
-            Self::Calibration => 65,
+            Self::Calibration => 63,
         }
     }
 

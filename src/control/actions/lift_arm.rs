@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::{fmt::Display, time::Duration};
 
 use crate::{ROBOT, control::actions::Action};
 
@@ -7,21 +7,27 @@ pub type LowerArm = LiftArm;
 #[derive(Debug, Clone, Default)]
 pub struct LiftArm {
     target_position: u16,
-    preset: Option<ArmLiftPreset>
+    preset: Option<ArmLiftPreset>,
+    stable_time: Duration,
+    timer: Duration,
 }
 
 impl LiftArm {
     pub fn to_position(position: u16) -> Self {
         Self {
             target_position: position,
-            preset: None
+            preset: None,
+            stable_time: Duration::from_millis(1000),
+            ..Default::default()
         }
     }
 
     pub fn to_preset(preset: ArmLiftPreset) -> Self {
         Self {
             target_position: preset.to_position(),
-            preset: Some(preset)
+            preset: Some(preset),
+            stable_time: Duration::from_millis(1000),
+            ..Default::default()
         }
     }
 
@@ -32,8 +38,12 @@ impl LiftArm {
     pub fn to_source() -> Self {
         Self::to_preset(ArmLiftPreset::Source)
     }
-    pub fn to_storage() -> Self {
+    pub fn to_storage_placing() -> Self {
         Self::to_preset(ArmLiftPreset::StoragePlacing)
+    }
+
+    pub fn to_storage_grabbing() -> Self {
+        Self::to_preset(ArmLiftPreset::StorageGrabbing)
     }
 
     pub fn to_ground() -> Self {
@@ -46,21 +56,32 @@ impl LiftArm {
 }
 
 impl Action for LiftArm {
-    fn start(&mut self) {
+    fn update(&mut self, dt: Duration) {
         let stm32_controller = ROBOT.stm32_controller();
         stm32_controller.set_vertical_arm_position(self.target_position);
+        if self
+            .target_position
+            .abs_diff(ROBOT.stm32_state().vertical_arm_position)
+            < 100
+        {
+            self.timer += dt;
+        }
     }
 
     fn is_finished(&self) -> bool {
-        self.target_position
-            .abs_diff(ROBOT.stm32_state().vertical_arm_position)
-            < 10
+        self.timer > self.stable_time
     }
 }
 
 impl Display for LiftArm {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        writeln!(f, "Lifting Arm to {:?}", self.preset)
+        writeln!(
+            f,
+            "Lifting Arm to {:?}\n{} -> {}",
+            self.preset,
+            ROBOT.stm32_state().vertical_arm_position,
+            self.target_position,
+        )
     }
 }
 

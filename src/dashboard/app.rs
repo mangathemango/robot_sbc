@@ -30,7 +30,7 @@ fn run() -> Result<(), io::Error> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
-    let tick_rate = Duration::from_millis(100);
+    let tick_rate = Duration::from_millis(20);
     let mut last_tick = Instant::now();
 
     loop {
@@ -48,6 +48,7 @@ fn run() -> Result<(), io::Error> {
                     KeyCode::Char('b') => {
                         ROBOT.action_queue_mut().abort();
                         ROBOT.stm32_controller().beep();
+                        ROBOT.stm32_controller().set_wheel_velocities([0,0,0,0]);
                     }
                     KeyCode::Char('z') => {
                         ROBOT.stm32_controller().set_claw_servo(8);
