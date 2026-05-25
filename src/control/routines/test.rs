@@ -16,7 +16,7 @@ use crate::{
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
-        .then(calibrate_at_temporary_storage_zone())
+        .then(movement_sequence())
 }
 
 pub fn movement_sequence() -> Sequence {

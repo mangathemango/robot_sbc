@@ -28,7 +28,7 @@ pub fn spawn_odometry_thread() {
 pub struct OdometryState {
     pub twist: Twist,
     pub current_pose: Pose,
-    pub target_pose: Pose,
+    pub pursuit_pose: Pose,
     pub gyro_offset: f32,
     /// Delta time for FPS calculation
     pub dt: std::time::Duration,

@@ -24,7 +24,7 @@ impl Default for Move {
             route: Route::new(),
             pure_pursuit: PurePursuitController::new(0.005),
             linear_pid: PidController::new(6.0, 0.0, 0.2, 0.001, 0.0),
-            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.1, 1.0),
+            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 10.0, 1.0),
             settle_time: Duration::from_millis(1000),
             max_speed: 0.020,
         }
@@ -113,31 +113,38 @@ impl Action for Move {
 
     fn update(&mut self, dt: Duration) {
         let current_pose = ROBOT.odometry_state().current_pose;
+        let goal_pose = *self.route.last().unwrap();
 
-        // Get target pose using Pure Pursuit algorithm
-        let target_pose = self.pure_pursuit.update(current_pose, &self.route);
+        // Get next pursuit pose using Pure Pursuit algorithm
+        let pursuit_pose = self.pure_pursuit.update(current_pose, &self.route);
 
-        // Calculate linear + angular error
-        let (linear_error, angular_error) = current_pose.difference(target_pose).to_components();
+        // Calculate linear + angular errors
+        let (pursuit_linear_error, pursuit_angular_error) =
+            current_pose.difference(pursuit_pose).to_components();
+        let (goal_linear_error, _) = current_pose.difference(goal_pose).to_components();
 
-        // Get linear velocity vector using PID
-        let linear_direction = linear_error.normalize_or_zero();
+        // Linear direction is obtained from pursuit linear error
+        let linear_output_direction = pursuit_linear_error
+            .rotate(Vec2::from_angle(current_pose.rotation)) // Rotate from world -> local space
+            .normalize_or_zero();
+
+        // Linear speed is obtained from goal linear error using PID
         let linear_output_speed = self
             .linear_pid
-            .update(linear_error.length(), dt)
+            .update(goal_linear_error.length(), dt)
             .clamp(0.0, self.max_speed);
-        let linear_output = (linear_direction * linear_output_speed)
-            .rotate(Vec2::from_angle(current_pose.rotation));
+        // Final linear velociy vector
+        let linear_output = linear_output_direction * linear_output_speed;
 
-        // Get angular velocity using PID
-        let angular_output = self.angular_pid.update(angular_error, dt);
+        // Get angular velocity (omega) using PID
+        let angular_output = self.angular_pid.update(pursuit_angular_error, dt);
 
         // Set velocity to the robot
         let target_twist = Twist::new(linear_output, angular_output);
         ROBOT.stm32_controller().set_twist(target_twist);
 
-        // Set target_pose to odometry state for debugging
-        ROBOT.odometry_state_mut().target_pose = target_pose;
+        // Set pursuit_pose to odometry state for debugging
+        ROBOT.odometry_state_mut().pursuit_pose = pursuit_pose;
     }
 
     fn is_finished(&self) -> bool {
