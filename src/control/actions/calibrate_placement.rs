@@ -9,13 +9,14 @@ use crate::{
         motion::{MotionPolicy, MotionPolicyPreset},
     },
     devices::maixcam::circle::{MaixcamCircle, MaixcamCircleColor},
-    math::{Pose, Twist},
+    math::{PidController, Pose, Twist},
 };
 
 #[derive(Debug, Default)]
 pub struct CalibratePlacement {
-    motion_policy: MotionPolicy,
     chosen_circle: Option<MaixcamCircle>,
+    linear_pid: PidController,
+    angular_pid: PidController,
     mode: CalibrateMode,
     initial_rotation: f32,
 }
@@ -23,7 +24,8 @@ pub struct CalibratePlacement {
 impl CalibratePlacement {
     pub fn from_mode(mode: CalibrateMode) -> Self {
         Self {
-            motion_policy: MotionPolicyPreset::CalibrationPlace.to_motion_policy(),
+            linear_pid: PidController::new(0.1, 0.0, 0.1, 0.05, 1.0),
+            angular_pid: PidController::new(-0.01, 0.0, -0.005, 0.001, 0.0),
             mode,
             ..Default::default()
         }
@@ -79,13 +81,16 @@ impl Action for CalibratePlacement {
             let (linear_error, angular_error) =
                 current_state.difference(target_state).to_components();
 
-            // Get PID outputs from motion_policy
-            let (mut linear_output, angular_output) =
-                self.motion_policy.update(linear_error, angular_error, dt);
-            linear_output.y *= -1.0;
-            linear_output = linear_output.rotate(Vec2::from_angle(FRAC_PI_2));
+            let linear_direction = linear_error.normalize_or_zero();
+            let linear_correction_speed = self.linear_pid.update(linear_error.length(), dt);
+            let mut linear_correction = linear_direction * linear_correction_speed;
 
-            let target_twist = Twist::new(linear_output, angular_output);
+            linear_correction.y *= -1.0;
+            linear_correction = linear_correction.rotate(Vec2::from_angle(FRAC_PI_2));
+            
+            let angular_correction = self.angular_pid.update(angular_error, dt);
+
+            let target_twist = Twist::new(linear_correction, angular_correction);
             ROBOT.stm32_controller().set_twist(target_twist);
         }
     }
@@ -95,7 +100,8 @@ impl Action for CalibratePlacement {
     }
 
     fn is_finished(&self) -> bool {
-        self.motion_policy.is_settled() || !ROBOT.maixcam_state().driver_is_connected
+        self.linear_pid.is_settled_for(Duration::from_millis(1000)) &&
+        self.angular_pid.is_settled_for(Duration::from_millis(100))
     }
 }
 
@@ -103,11 +109,12 @@ impl Display for CalibratePlacement {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(
             f,
-            "Calibrating placment with mode {:?}\nChosen Circle: {}\nTarget position: {}\nMotion Policy: {:?}",
+            "Calibrating placment with mode {:?}\nChosen Circle: {}\nTarget position: {}\nLinear PID: {}\n\nAngular PID: {}",
             self.mode,
             self.chosen_circle.unwrap_or_default(),
             self.mode.target_circle_position(),
-            self.motion_policy
+            self.linear_pid,
+            self.angular_pid,
         )
     }
 }

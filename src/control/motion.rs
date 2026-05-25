@@ -45,8 +45,6 @@ pub enum MotionPolicyPreset {
     #[default]
     Precise,
     Aggressive,
-    CalibrationSource,
-    CalibrationPlace,
     Custom(MotionPolicy),
 }
 
@@ -63,18 +61,6 @@ impl MotionPolicyPreset {
                 linear_pid: PidController::new(5.0, 0.0, 1.0, 0.05, 1.0),
                 angular_pid: PidController::new(-0.01, 0.0, -0.005, 0.04, 0.0),
                 settle_time: Duration::from_millis(200),
-                pure_pursuit: PurePursuitController::new(0.02)
-            },
-            Self::CalibrationSource => MotionPolicy {
-                linear_pid: PidController::new(0.1, 0.0, 0.1, 0.2, 1.0),
-                angular_pid: PidController::new(-0.01, 0.0, -0.005, 0.04, 0.0),
-                settle_time: Duration::from_millis(1000),
-                pure_pursuit: PurePursuitController::new(0.02)
-            },
-            Self::CalibrationPlace => MotionPolicy {
-                linear_pid: PidController::new(0.1, 0.0, 0.1, 0.05, 1.0),
-                angular_pid: PidController::new(-0.01, 0.0, -0.005, 0.001, 0.0),
-                settle_time: Duration::from_millis(1000),   
                 pure_pursuit: PurePursuitController::new(0.02)
             },
             Self::Custom(profile) => profile.clone(),

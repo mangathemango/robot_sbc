@@ -13,7 +13,7 @@ use crate::{
         motion::{MotionPolicy, MotionPolicyPreset},
     },
     devices::maixcam::circle::MaixcamCircleColor,
-    math::{Pose, Twist},
+    math::{PidController, Pose, Twist},
 };
 
 // This command assumes the arm is on the right side by hard code bc we only do that lmoa
@@ -26,9 +26,10 @@ pub struct CalibrateSource {
 
     // States
     state: CalibrateState,
-    motion_policy: MotionPolicy,
     timer: Duration,
     initial_rotation: f32,
+    linear_pid: PidController,
+    angular_pid: PidController,
 }
 
 impl CalibrateSource {
@@ -40,7 +41,8 @@ impl CalibrateSource {
 
             state: CalibrateState::WaitingForUnstable,
             timer: Duration::ZERO,
-            motion_policy: MotionPolicyPreset::CalibrationSource.to_motion_policy(),
+            linear_pid: PidController::new(0.1, 0.0, 0.1, 0.2, 1.0),
+            angular_pid: PidController::new(-0.01, 0.0, -0.005, 0.04, 0.0),
 
             initial_rotation: 0.0,
         }
@@ -109,10 +111,14 @@ impl Action for CalibrateSource {
                         current_state.difference(target_state).to_components();
 
                     // Get PID outputs from motion_policy
-                    let (mut linear_output, angular_output) =
-                        self.motion_policy.update(linear_error, angular_error, dt);
+                    let linear_output_direction = linear_error.normalize_or_zero();
+                    let linear_output_speed = self.linear_pid.update(linear_error.length(), dt);
+                    let mut linear_output = linear_output_speed * linear_output_direction;
+
                     linear_output.y *= -1.0;
                     linear_output = linear_output.rotate(Vec2::from_angle(-FRAC_PI_2));
+
+                    let angular_output = self.angular_pid.update(angular_error, dt);
                     let target_twist = Twist::new(linear_output, angular_output);
                     ROBOT.stm32_controller().set_twist(target_twist);
                 }
@@ -121,7 +127,9 @@ impl Action for CalibrateSource {
     }
 
     fn is_finished(&self) -> bool {
-        self.state == CalibrateState::MovingToTarget && self.motion_policy.is_settled()
+        self.state == CalibrateState::MovingToTarget && 
+        self.linear_pid.is_settled_for(Duration::from_millis(1000)) &&
+        self.angular_pid.is_settled_for(Duration::from_millis(100))
     }
 }
 
@@ -129,7 +137,7 @@ impl Display for CalibrateSource {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(
             f,
-            "{:?}: {:?}/{:?}\n\nLinear PID: {}\n\nAngular PID: {}\n\nSettle time: {}ms",
+            "{:?}: {:?}/{:?}\n\nLinear PID: {}\n\nAngular PID: {}",
             self.state,
             self.timer,
             match self.state {
@@ -137,9 +145,8 @@ impl Display for CalibrateSource {
                     self.circle_stable_time,
                 CalibrateState::MovingToTarget => self.move_time,
             },
-            self.motion_policy.linear_pid,
-            self.motion_policy.angular_pid,
-            self.motion_policy.settle_time.as_secs_f32() * 1000.0
+            self.linear_pid,
+            self.angular_pid,
         )
     }
 }
