@@ -114,7 +114,6 @@ impl Action for CalibrateSource {
                         .clamp(0.0, 0.01);
                     let mut linear_output = linear_output_speed * linear_output_direction;
 
-                    linear_output.y *= -1.0;
                     linear_output = linear_output.rotate(Vec2::from_angle(-FRAC_PI_2));
 
                     let angular_output = self.angular_pid.update(angular_error, dt);
