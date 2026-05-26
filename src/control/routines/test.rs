@@ -54,6 +54,7 @@ pub fn test_sequence() -> Sequence {
                 .to(Landmark::MrGlungus)
                 .to(Landmark::Start),
         )
+        
 }
 
 fn reset() -> Sequence {

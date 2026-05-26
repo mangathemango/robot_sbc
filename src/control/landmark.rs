@@ -49,7 +49,7 @@ impl Landmark {
             },
 
             Landmark::UpperLeftTurn => Pose {
-                position: Vec2::new(0.90, 0.90),
+                position: Vec2::new(0.9, 0.95),
                 rotation: -FRAC_PI_2,
             },
 
@@ -64,7 +64,7 @@ impl Landmark {
             },
 
             Landmark::MrGlungus => Pose {
-                position: Vec2::new(0.10, 0.10),
+                position: Vec2::new(0.5, 0.10),
                 rotation: PI,
             },
 
