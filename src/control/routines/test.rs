@@ -58,7 +58,7 @@ pub fn test_sequence() -> Sequence {
                     rotation: PI,
                 }))
                 .to(Landmark::Custom(Pose {
-                    position: Vec2::new(-0.05, -0.05),
+                    position: Vec2::new(-0.05, 0.0),
                     rotation: PI,
                 }))
         )
