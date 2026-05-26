@@ -1,17 +1,19 @@
-use std::f32::consts::FRAC_PI_2;
+use std::{f32::consts::FRAC_PI_2, time::Duration};
 
-use crate::control::{
+use crate::{ROBOT, control::{
     actions::{
-        calibrate_placement::CalibratePlacement, calibrate_source::CalibrateSource, general::Sequence
+        calibrate_placement::CalibratePlacement, calibrate_source::CalibrateSource, general::{OneShot, Sequence, WaitFor}
     },
     landmark::Landmark,
-    routines::{navigation::set_current_landmark},
-};
+    routines::navigation::set_current_landmark,
+}, math::Twist};
 
 pub fn calibrate_at_source_zone() -> Sequence {
     Sequence::new("Calibrating at source zone")
         .then(CalibrateSource::new())
         .then(set_current_landmark(Landmark::SourceZone))
+        .then(WaitFor::new(Duration::from_millis(100)))
+        .then(OneShot::new(|| ROBOT.stm32_controller().set_twist(Twist::ZERO)))
 }
 
 pub fn calibrate_at_temporary_storage_zone() -> Sequence {

@@ -47,8 +47,8 @@ fn run() -> Result<(), io::Error> {
                     }
                     KeyCode::Char('b') => {
                         ROBOT.action_queue_mut().abort();
-                        ROBOT.stm32_controller().beep();
                         ROBOT.stm32_controller().set_wheel_velocities([0,0,0,0]);
+                        ROBOT.stm32_controller().beep();
                     }
                     KeyCode::Char('z') => {
                         ROBOT.stm32_controller().set_claw_servo(8);

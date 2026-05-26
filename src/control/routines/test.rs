@@ -19,6 +19,7 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(set_oled_display_text_start())
+        .then(LiftArm::up())
         .then(RetractArm::to_calibration())
         .then(RotateArm::idle())
         .then(RotateClaw::open())
