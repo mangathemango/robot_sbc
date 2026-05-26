@@ -23,7 +23,7 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(RotateArm::to_calibration())
-        .then(calibrate_at_source_zone())
+        .then(calibrate_at_temporary_storage_zone())
         // .then(movement_sequence())
 }
 

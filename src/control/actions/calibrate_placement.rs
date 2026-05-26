@@ -21,8 +21,8 @@ pub struct CalibratePlacement {
 impl CalibratePlacement {
     pub fn from_mode(mode: CalibrateMode) -> Self {
         Self {
-            linear_pid: PidController::new(0.1, 0.0, 0.1, 0.05, 1.0),
-            angular_pid: PidController::new(-0.01, 0.0, -0.005, 0.001, 0.0),
+            linear_pid: PidController::new(0.004, 0.0001, 0.0, 0.01, 1.0),
+            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.1, 1.0),
             mode,
             ..Default::default()
         }
@@ -43,6 +43,7 @@ impl CalibratePlacement {
 
 impl Action for CalibratePlacement {
     fn start(&mut self) {
+        self.initial_rotation = ROBOT.odometry_state().current_pose.rotation;
         ROBOT
             .stm32_controller()
             .set_yaw_servo(ArmRotationPreset::Calibration.to_angle());
@@ -79,11 +80,12 @@ impl Action for CalibratePlacement {
                 current_state.difference(target_state).to_components();
 
             let linear_direction = linear_error.normalize_or_zero();
-            let linear_correction_speed = self.linear_pid.update(linear_error.length(), dt);
+            let linear_correction_speed = self.linear_pid
+                .update(linear_error.length(), dt)
+                .clamp(0.0, 0.01);
             let mut linear_correction = linear_direction * linear_correction_speed;
 
-            linear_correction.y *= -1.0;
-            linear_correction = linear_correction.rotate(Vec2::from_angle(FRAC_PI_2));
+            linear_correction = linear_correction.rotate(Vec2::from_angle(-FRAC_PI_2));
 
             let angular_correction = self.angular_pid.update(angular_error, dt);
 
