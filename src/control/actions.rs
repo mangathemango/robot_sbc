@@ -7,6 +7,7 @@ pub mod calibrate_placement;
 pub mod calibrate_source;
 pub mod general;
 pub mod find_qr;
+pub mod  stop;
 
 use std::{fmt::Display, time::Duration};
 

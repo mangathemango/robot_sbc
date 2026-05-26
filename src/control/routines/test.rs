@@ -1,5 +1,7 @@
 use std::time::Duration;
 
+use sysinfo::ProcessStatus::Stop;
+
 use crate::{
     ROBOT,
     control::{
@@ -54,6 +56,7 @@ pub fn test_sequence() -> Sequence {
                 .to(Landmark::MrGlungus)
                 .to(Landmark::Start),
         )
+        .then(Stop {})
 
 }
 
