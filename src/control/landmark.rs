@@ -29,7 +29,7 @@ impl Landmark {
             },
 
             Landmark::QrZone => Pose {
-                position: Vec2::new(0.10, 0.40),
+                position: Vec2::new(0.10, 0.35),
                 rotation: PI,
             },
 
@@ -39,12 +39,12 @@ impl Landmark {
             },
 
             Landmark::CentralRightCrossing => Pose {
-                position: Vec2::new(0.1, 0.55),
+                position: Vec2::new(0.1, 0.53),
                 rotation: FRAC_PI_2,
             },
 
             Landmark::TemporaryStorageZone => Pose {
-                position: Vec2::new(0.95, 0.55),
+                position: Vec2::new(0.95, 0.53),
                 rotation: 0.0,
             },
 
