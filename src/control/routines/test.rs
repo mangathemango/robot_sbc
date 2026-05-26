@@ -51,6 +51,7 @@ pub fn test_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::FinalProcessingZone)
                 .to(Landmark::UpperRightTurn)
+                .to(Landmark::MrGlungus)
                 .to(Landmark::Start),
         )
 }

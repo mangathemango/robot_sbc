@@ -16,6 +16,7 @@ pub enum Landmark {
     UpperLeftTurn,
     FinalProcessingZone,
     UpperRightTurn,
+    MrGlungus,
     Custom(Pose)
 }
 
@@ -59,6 +60,11 @@ impl Landmark {
 
             Landmark::UpperRightTurn => Pose {
                 position: Vec2::new(0.10, 0.90),
+                rotation: PI,
+            },
+
+            Landmark::MrGlungus => Pose {
+                position: Vec2::new(0.10, 0.10),
                 rotation: PI,
             },
 

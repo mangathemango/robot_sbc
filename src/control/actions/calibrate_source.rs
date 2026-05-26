@@ -39,7 +39,7 @@ impl CalibrateSource {
             state: CalibrateState::WaitingForUnstable,
             timer: Duration::ZERO,
             linear_pid: PidController::new(0.004, 0.0001, 0.0, 0.05, 1.0),
-            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.01, 1.0),
+            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
 
             initial_rotation: 0.0,
         }
