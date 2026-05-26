@@ -110,7 +110,8 @@ impl Action for CalibrateSource {
 
                     // Get PID outputs from motion_policy
                     let linear_output_direction = linear_error.normalize_or_zero();
-                    let linear_output_speed = self.linear_pid.update(linear_error.length(), dt);
+                    let linear_output_speed = self.linear_pid.update(linear_error.length(), dt)
+                        .clamp(0.0, 0.01);
                     let mut linear_output = linear_output_speed * linear_output_direction;
 
                     linear_output.y *= -1.0;
