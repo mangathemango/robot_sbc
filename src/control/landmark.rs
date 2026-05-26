@@ -64,7 +64,7 @@ impl Landmark {
             },
 
             Landmark::MrGlungus => Pose {
-                position: Vec2::new(0.5, 0.10),
+                position: Vec2::new(0.05, 0.10),
                 rotation: PI,
             },
 
