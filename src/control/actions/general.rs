@@ -241,7 +241,7 @@ impl Action for WaitUntil {
 
 impl Display for WaitUntil {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        writeln!(f, "Waiting until {}...", self.name)
+        writeln!(f, "Waiting until {}...\n{:.3?} / {:.3?}", self.name, self.timer, self.true_time)
     }
 }
 
