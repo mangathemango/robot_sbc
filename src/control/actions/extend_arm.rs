@@ -126,7 +126,7 @@ impl ArmExtendPreset {
             },
             Self::GroundPlacement(color) => match color {
                 MaixcamCircleColor::Blue => todo!("Needs checking"),
-                MaixcamCircleColor::Green => todo!("Needs checking"),
+                MaixcamCircleColor::Green => 2000,
                 MaixcamCircleColor::Red => todo!("Needs checking"),
             },
         }
