@@ -15,8 +15,8 @@ pub fn spawn_qr_thread() {
         loop {
             let now = std::time::Instant::now();
             let dt = now.duration_since(last_update);
-            if dt < Duration::from_millis(1000) {
-                std::thread::sleep(Duration::from_millis(100));
+            if dt < Duration::from_millis(20) {
+                std::thread::sleep(Duration::from_millis(1));
                 continue;
             }
             ROBOT.qr_state_mut().dt = dt;
