@@ -11,7 +11,7 @@ use crate::{
         landmark::Landmark,
         routines::{
             calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone, calibrate_at_temporary_storage_zone},
-            utils::{beep, set_oled_display_text_start},
+            utils::{beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop},
         },
     }, math::Pose,
 };
@@ -19,6 +19,7 @@ use crate::{
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
+        .then(set_oled_display_text_start())
         .then(RetractArm::to_calibration())
         .then(RotateArm::idle())
         .then(
@@ -26,6 +27,7 @@ pub fn test_sequence() -> Sequence {
                 .to(Landmark::QrZone)
         )
         .then(FindQr::new())
+        .then(set_oled_display_text_qr())
         .then(
             Move::start_from(Landmark::QrZone)
                 .to(Landmark::SourceZone)
@@ -61,6 +63,7 @@ pub fn test_sequence() -> Sequence {
                     rotation: PI,
                 }))
         )
+        .then(set_oled_display_text_stop())
         .then(Stop {})
 
 }
