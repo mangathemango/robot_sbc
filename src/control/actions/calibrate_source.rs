@@ -59,6 +59,7 @@ impl Action for CalibrateSource {
         ]);
         match self.state {
             CalibrateState::WaitingForUnstable => {
+                ROBOT.stm32_controller().set_twist(Twist::ZERO);
                 if let Some(circle) = circle {
                     if circle.speed > self.circle_stable_speed {
                         self.timer += dt;
@@ -72,6 +73,7 @@ impl Action for CalibrateSource {
             }
 
             CalibrateState::WaitingForStable => {
+                ROBOT.stm32_controller().set_twist(Twist::ZERO);
                 if let Some(circle) = circle {
                     if circle.speed < self.circle_stable_speed {
                         self.timer += dt;
