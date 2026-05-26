@@ -10,8 +10,7 @@ use crate::{
         },
         landmark::Landmark,
         routines::{
-            calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone, calibrate_at_temporary_storage_zone},
-            utils::{beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop},
+            calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone, calibrate_at_temporary_storage_zone}, material_handling::pick_up_all_materials_from_source_1, utils::{beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop}
         },
     }, math::Pose,
 };
@@ -34,6 +33,7 @@ pub fn test_sequence() -> Sequence {
         )
         .then(RotateArm::to_calibration())
         .then(calibrate_at_source_zone())
+        .then(pick_up_all_materials_from_source_1())
         .then(RotateArm::idle())
         .then(
             Move::start_from(Landmark::SourceZone)

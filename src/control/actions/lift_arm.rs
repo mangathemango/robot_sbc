@@ -102,7 +102,7 @@ impl ArmLiftPreset {
             ArmLiftPreset::StoragePlacing => 0,
             ArmLiftPreset::StorageGrabbing => 7500,
             ArmLiftPreset::Ground => 36400,
-            ArmLiftPreset::Source => todo!("Needs checking"),
+            ArmLiftPreset::Source => 16000,
             ArmLiftPreset::Stack => todo!("Needs checking"),
         }
     }

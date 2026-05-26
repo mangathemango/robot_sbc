@@ -36,8 +36,16 @@ impl ExtendArm {
         Self::to_preset(ArmExtendPreset::Calibration)
     }
 
-    pub fn to_storage_placing(index: u8) -> Self {
-        Self::to_preset(ArmExtendPreset::StoragePlacing(index))
+    pub fn to_source() -> Self {
+        Self::to_preset(ArmExtendPreset::Calibration)
+    }
+
+    pub fn to_storage_placing_spin(index: u8) -> Self {
+        Self::to_preset(ArmExtendPreset::StoragePlacingSpin(index))
+    }
+
+    pub fn to_storage_placing_drop(index: u8) -> Self {
+        Self::to_preset(ArmExtendPreset::StoragePlacingDrop(index))
     }
 
     pub fn to_storage_grabbing(index: u8) -> Self {
@@ -86,7 +94,8 @@ pub enum ArmExtendPreset {
     Back,
     Forward,
     Calibration,
-    StoragePlacing(u8),
+    StoragePlacingSpin(u8),
+    StoragePlacingDrop(u8),
     StorageGrabbing(u8),
     GroundPlacement(MaixcamCircleColor),
 }
@@ -97,7 +106,13 @@ impl ArmExtendPreset {
             Self::Forward => 0,
             Self::Back => 4450,
             Self::Calibration => 2000,
-            Self::StoragePlacing(index) => match *index {
+            Self::StoragePlacingSpin(index) => match *index {
+                0 => 4450,
+                1 => 3000,
+                2 => 1950,
+                _ => 0,
+            },
+            Self::StoragePlacingDrop(index) => match *index {
                 0 => 4450,
                 1 => 3600,
                 2 => 1900,
