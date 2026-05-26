@@ -1,4 +1,6 @@
-use std::time::Duration;
+use std::{f32::consts::PI, time::Duration};
+
+use glam::Vec2;
 
 use crate::{
     ROBOT,
@@ -16,7 +18,7 @@ use crate::{
             calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone, calibrate_at_temporary_storage_zone},
             utils::{beep, set_oled_display_text_start},
         },
-    },
+    }, math::Pose,
 };
 
 pub fn test_sequence() -> Sequence {
@@ -51,8 +53,14 @@ pub fn test_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::FinalProcessingZone)
                 .to(Landmark::UpperRightTurn)
-                .to(Landmark::MrGlungus)
-                .to(Landmark::Start),
+                .to(Landmark::Custom(Pose {
+                    position: Vec2::new(0.05, 0.02),
+                    rotation: PI,
+                }))
+                .to(Landmark::Custom(Pose {
+                    position: Vec2::new(-0.05, -0.05),
+                    rotation: PI,
+                }))
         )
         .then(Stop {})
 

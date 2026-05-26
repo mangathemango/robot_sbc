@@ -54,7 +54,7 @@ impl Landmark {
             },
 
             Landmark::FinalProcessingZone => Pose {
-                position: Vec2::new(0.50, 0.90),
+                position: Vec2::new(0.50, 0.95),
                 rotation: -FRAC_PI_2,
             },
 
@@ -67,7 +67,6 @@ impl Landmark {
                 position: Vec2::new(0.05, 0.02),
                 rotation: PI,
             },
-
             Landmark::Custom(pose) => *pose
         };
         normalized.scale(LANDMARK_SCALE)
