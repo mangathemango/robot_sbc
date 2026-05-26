@@ -57,7 +57,7 @@ impl Action for RotateArm {
     }
 
     fn is_finished(&self) -> bool {
-        self.elapsed_time > Duration::from_millis(500)
+        self.elapsed_time > Duration::from_millis(250)
     }
 
     fn stop(&mut self) {}

@@ -27,7 +27,7 @@ impl ExtendArm {
         ExtendArm {
             target_position: preset.to_position(),
             preset: Some(preset),
-            stable_time: Duration::from_millis(500),
+            stable_time: Duration::from_millis(250),
             ..Default::default()
         }
     }

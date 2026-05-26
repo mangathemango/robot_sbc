@@ -45,7 +45,6 @@ pub fn pick_up_all_materials_from_source_2() -> RuntimeSequence {
 pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Waiting to pick up {:?} material from source", color).as_str())
         .then(RotateClaw::open())
-        .then(LiftArm::up())
         .then(RotateArm::to_source())
         .then(LowerArm::to_source())
         .then(ExtendArm::to_source())
@@ -64,6 +63,19 @@ pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Seque
         ))
         .then(RotateClaw::close())
 }
+
+
+fn place_material_into_storage(index: u8) -> Sequence {
+    Sequence::new(format!("Placing material into storage {}", index).as_str())
+        .then(LiftArm::up())
+        .then(ExtendArm::to_storage_placing_spin(index))
+        .then(RotateArm::to_storage(index))
+        .then(ExtendArm::to_storage_placing_drop(index))
+        .then(WaitFor::new(Duration::from_millis(250)))
+        .then(RotateClaw::open())
+}
+
+
 
 pub fn pick_up_all_materials_from_ground_2() -> RuntimeSequence {
     RuntimeSequence::new(|| {
@@ -185,14 +197,4 @@ fn place_material_stacked(color: MaixcamCircleColor) -> Sequence {
         .then(RotateClaw::open())
         .then(LiftArm::up())
         .then(RetractArm::back())
-}
-
-fn place_material_into_storage(index: u8) -> Sequence {
-    Sequence::new(format!("Placing material into storage {}", index).as_str())
-        .then(LiftArm::up())
-        .then(ExtendArm::to_storage_placing_spin(index))
-        .then(RotateArm::to_storage(index))
-        .then(ExtendArm::to_storage_placing_drop(index))
-        .then(WaitFor::new(Duration::from_millis(500)))
-        .then(RotateClaw::open())
 }
