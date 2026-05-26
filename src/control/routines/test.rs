@@ -45,6 +45,7 @@ pub fn test_sequence() -> Sequence {
         .then(RotateArm::to_calibration())
         .then(calibrate_at_temporary_storage_zone())
         .then(RotateArm::idle())
+        .then(WaitFor::new(Duration::from_secs(100)))
         .then(
             Move::start_from(Landmark::TemporaryStorageZone)
                 .to(Landmark::UpperLeftTurn)
