@@ -1,7 +1,7 @@
 #[cfg(target_os = "linux")]
-pub mod hid;
+pub mod camera;
 #[cfg(target_os = "linux")]
-pub use hid::*;
+pub use camera::*;
 
 #[cfg(not(target_os = "linux"))]
 pub mod stub;
