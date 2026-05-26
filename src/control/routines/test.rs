@@ -13,7 +13,7 @@ use crate::{
         },
         landmark::Landmark,
         routines::{
-            calibration::calibrate_at_temporary_storage_zone,
+            calibration::{calibrate_at_source_zone, calibrate_at_temporary_storage_zone},
             utils::{beep, set_oled_display_text_start},
         },
     },
@@ -23,7 +23,7 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(RotateArm::to_calibration())
-        .then(LiftArm::to_position(10000))
+        .then(calibrate_at_source_zone())
         // .then(movement_sequence())
 }
 

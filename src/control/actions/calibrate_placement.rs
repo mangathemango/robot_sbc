@@ -89,6 +89,8 @@ impl Action for CalibratePlacement {
 
             let target_twist = Twist::new(linear_correction, angular_correction);
             ROBOT.stm32_controller().set_twist(target_twist);
+        } else {
+            ROBOT.stm32_controller().set_twist(Twist::ZERO);
         }
     }
 

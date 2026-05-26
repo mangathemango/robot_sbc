@@ -118,6 +118,8 @@ impl Action for CalibrateSource {
                     let angular_output = self.angular_pid.update(angular_error, dt);
                     let target_twist = Twist::new(linear_output, angular_output);
                     ROBOT.stm32_controller().set_twist(target_twist);
+                } else {
+                    ROBOT.stm32_controller().set_twist(Twist::ZERO);
                 }
             }
         }
