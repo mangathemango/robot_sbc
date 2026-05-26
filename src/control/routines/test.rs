@@ -21,6 +21,7 @@ pub fn test_sequence() -> Sequence {
         .then(set_oled_display_text_start())
         .then(RetractArm::to_calibration())
         .then(RotateArm::idle())
+        .then(RotateClaw::open())
         .then(
             Move::start_from(Landmark::Start)
                 .to(Landmark::QrZone)
