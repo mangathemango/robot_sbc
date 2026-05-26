@@ -22,7 +22,14 @@ use crate::{
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
-        .then(movement_sequence())
+        .then(RetractArm::to_calibration())
+        // .then(
+        //     Move::start_from(Landmark::Start)
+        //         .to(Landmark::QrZone)
+        //         .to(Landmark::SourceZone),
+        // )
+        // .then(RotateArm::to_calibration())
+        // .then(calibrate_at_source_zone())
 }
 
 fn reset() -> Sequence {
@@ -42,6 +49,8 @@ pub fn movement_sequence() -> Sequence {
                 .to(Landmark::QrZone)
                 .to(Landmark::SourceZone),
         )
+        .then(RotateArm::to_calibration())
+        .then(calibrate_at_source_zone())
         .then(
             Move::start_from(Landmark::SourceZone)
                 .to(Landmark::CentralRightCrossing)
