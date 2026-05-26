@@ -35,7 +35,7 @@ pub fn test_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::SourceZone)
                 .to(Landmark::CentralRightCrossing)
-                .to(Landmark::TemporaryStorageZone).rotate_between(0.5, 0.8),
+                .to(Landmark::TemporaryStorageZone).rotate_between(0.8, 0.9),
         )
         .then(RotateArm::to_calibration())
         .then(calibrate_at_temporary_storage_zone())
@@ -54,7 +54,7 @@ pub fn test_sequence() -> Sequence {
                 .to(Landmark::MrGlungus)
                 .to(Landmark::Start),
         )
-        
+
 }
 
 fn reset() -> Sequence {
