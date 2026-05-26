@@ -39,7 +39,7 @@ impl CalibrateSource {
             state: CalibrateState::WaitingForUnstable,
             timer: Duration::ZERO,
             linear_pid: PidController::new(0.004, 0.0001, 0.0, 0.05, 1.0),
-            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.1, 1.0),
+            angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.01, 1.0),
 
             initial_rotation: 0.0,
         }
@@ -48,7 +48,7 @@ impl CalibrateSource {
 
 impl Action for CalibrateSource {
     fn start(&mut self) {
-        self.initial_rotation = ROBOT.odometry_state().current_pose.rotation;
+        self.initial_rotation = PI;
     }
 
     fn update(&mut self, dt: Duration) {

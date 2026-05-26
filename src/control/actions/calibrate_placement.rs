@@ -43,7 +43,6 @@ impl CalibratePlacement {
 
 impl Action for CalibratePlacement {
     fn start(&mut self) {
-        self.initial_rotation = ROBOT.odometry_state().current_pose.rotation;
         ROBOT
             .stm32_controller()
             .set_yaw_servo(ArmRotationPreset::Calibration.to_angle());
