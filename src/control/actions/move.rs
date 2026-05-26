@@ -46,19 +46,39 @@ impl Move {
         self
     }
 
-    pub fn linearly_then_angularly_to(mut self, landmark: Landmark) -> Self {
-        let last_rotation = self.route.last().unwrap().rotation;
-        self.route
-            .push(landmark.pose().with_rotation(last_rotation));
-        self.route.push(landmark.pose());
-        self
-    }
+    pub fn rotate_between(mut self, start: f32, end: f32) -> Self {
+        let len = self.route.points.len();
+        if len < 2 || start > end || start > 1.0 || end < 0.0 {
+            return self;
+        }
+        let start_pose = self.route.points[len - 2];
+        let end_pose = self.route.points[len - 1];
 
-    pub fn angularly_then_linearly_to(mut self, landmark: Landmark) -> Self {
-        let last_position = self.route.last().unwrap().position;
-        self.route
-            .push(landmark.pose().with_position(last_position));
-        self.route.push(landmark.pose());
+        // Remove original end pose temporarily
+        self.route.points.pop();
+
+        // Interpolate positions
+        let rotate_start_position = start_pose.position.lerp(end_pose.position, start);
+
+        let rotate_end_position = start_pose.position.lerp(end_pose.position, end);
+
+        // Before rotation begins
+        let rotate_start_pose = Pose {
+            position: rotate_start_position,
+            rotation: start_pose.rotation,
+        };
+
+        // Rotation completed here
+        let rotate_end_pose = Pose {
+            position: rotate_end_position,
+            rotation: end_pose.rotation,
+        };
+
+        // Rebuild segment
+        self.route.push(rotate_start_pose);
+        self.route.push(rotate_end_pose);
+        self.route.push(end_pose);
+
         self
     }
 

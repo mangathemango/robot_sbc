@@ -47,7 +47,7 @@ pub fn movement_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::SourceZone)
                 .to(Landmark::CentralRightCrossing)
-                .linearly_then_angularly_to(Landmark::TemporaryStorageZone),
+                .to(Landmark::TemporaryStorageZone).rotate_between(0.5, 0.8),
         )
         .then(
             Move::start_from(Landmark::TemporaryStorageZone)
@@ -62,7 +62,7 @@ pub fn movement_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::SourceZone)
                 .to(Landmark::CentralRightCrossing)
-                .linearly_then_angularly_to(Landmark::TemporaryStorageZone),
+                .to(Landmark::TemporaryStorageZone),
         )
         .then(
             Move::start_from(Landmark::TemporaryStorageZone)
