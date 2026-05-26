@@ -51,6 +51,7 @@ pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Seque
         .then(ExtendArm::to_source())
         .then(WaitUntil::new(
             format!("{:?} material is in frame", color).as_str(),
+            Duration::from_millis(500),
             move || {
                 let circle_color = color.clone();
                 let maixcam = ROBOT.maixcam_state();

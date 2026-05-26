@@ -1,4 +1,4 @@
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::{
     ROBOT,
@@ -16,7 +16,7 @@ pub fn setup() -> Sequence {
 }
 
 pub fn wait_for_qr() -> WaitUntil {
-    WaitUntil::new("Qr is scanned", || {
+    WaitUntil::new("Qr is scanned", Duration::from_millis(100), || {
         (ROBOT.qr_state().color_queue_1.is_some() && ROBOT.qr_state().color_queue_2.is_some())
             || !ROBOT.qr_state().driver_is_connected
     })

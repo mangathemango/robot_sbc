@@ -207,24 +207,35 @@ impl Display for WaitFor {
 
 pub struct WaitUntil {
     condition: Box<dyn Fn() -> bool + Send + Sync>,
-    name: String
+    name: String,
+    true_time: Duration,
+    timer: Duration
 }
 
 impl WaitUntil {
-    pub fn new<F>(condition_name: &str, condition: F) -> Self
+    pub fn new<F>(condition_name: &str, true_time: Duration, condition: F) -> Self
     where
         F: Fn() -> bool + 'static + Send + Sync,
     {
         Self {
             name: condition_name.into(),
+            true_time,
             condition: Box::new(condition),
+            timer: Duration::ZERO
         }
     }
 }
 
 impl Action for WaitUntil {
+    fn update(&mut self, dt: Duration) {
+        if (self.condition)() {
+            self.timer += dt
+        } else {
+            self.timer = Duration::ZERO
+        }
+    }
     fn is_finished(&self) -> bool {
-        (self.condition)()
+        self.timer > self.true_time
     }
 }
 
