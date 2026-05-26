@@ -23,13 +23,15 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(beep())
         .then(RetractArm::to_calibration())
-        // .then(
-        //     Move::start_from(Landmark::Start)
-        //         .to(Landmark::QrZone)
-        //         .to(Landmark::SourceZone),
-        // )
-        // .then(RotateArm::to_calibration())
-        // .then(calibrate_at_source_zone())
+        .then(RotateArm::idle())
+        .then(
+            Move::start_from(Landmark::Start)
+                .to(Landmark::QrZone)
+                .to(Landmark::SourceZone),
+        )
+        .then(RotateArm::to_calibration())
+        .then(calibrate_at_source_zone())
+        .then(RotateArm::idle())
 }
 
 fn reset() -> Sequence {
