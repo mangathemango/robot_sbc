@@ -194,5 +194,6 @@ fn place_material_into_storage(index: u8) -> Sequence {
         .then(ExtendArm::to_storage_placing_spin(index))
         .then(RotateArm::to_storage(index))
         .then(ExtendArm::to_storage_placing_drop(index))
+        .then(WaitFor::new(Duration::from_millis(500)))
         .then(RotateClaw::open())
 }
