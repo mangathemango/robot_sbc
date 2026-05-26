@@ -117,7 +117,7 @@ impl Action for CalibrateSource {
                     linear_output.y *= -1.0;
                     linear_output = linear_output.rotate(Vec2::from_angle(-FRAC_PI_2));
 
-                    let angular_output = self.angular_pid.update(angular_error, dt);
+                    let angular_output = 0.0;
                     let target_twist = Twist::new(linear_output, angular_output);
                     ROBOT.stm32_controller().set_twist(target_twist);
                 } else {
