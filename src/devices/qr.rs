@@ -25,8 +25,6 @@ pub fn spawn_qr_thread() {
             match driver.try_read() {
                 Ok(Some(code)) => {
                     ROBOT.qr_state_mut().update(code.clone());
-                    ROBOT.stm32_controller().beep();
-                    ROBOT.stm32_controller().set_display_text(code);
                 }
                 Ok(None) => {}
                 Err(msg) => {
