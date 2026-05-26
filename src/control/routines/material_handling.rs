@@ -189,7 +189,6 @@ fn place_material_stacked(color: MaixcamCircleColor) -> Sequence {
 
 fn place_material_into_storage(index: u8) -> Sequence {
     Sequence::new(format!("Placing material into storage {}", index).as_str())
-        .then(RotateClaw::close())
         .then(LiftArm::up())
         .then(ExtendArm::to_storage_placing_spin(index))
         .then(RotateArm::to_storage(index))
