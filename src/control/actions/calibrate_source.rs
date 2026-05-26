@@ -89,6 +89,7 @@ impl Action for CalibrateSource {
                 if self.timer > self.move_time {
                     ROBOT.stm32_controller().set_twist(Twist::ZERO);
                     self.state = CalibrateState::WaitingForStable;
+                    self.timer = Duration::ZERO;
                     return;
                 }
                 if let Some(circle) = circle {
