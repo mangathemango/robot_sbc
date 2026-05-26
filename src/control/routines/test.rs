@@ -13,7 +13,7 @@ use crate::{
         },
         landmark::Landmark,
         routines::{
-            calibration::{calibrate_at_source_zone, calibrate_at_temporary_storage_zone},
+            calibration::{calibrate_at_final_processing_zone, calibrate_at_source_zone, calibrate_at_temporary_storage_zone},
             utils::{beep, set_oled_display_text_start},
         },
     },
@@ -32,6 +32,27 @@ pub fn test_sequence() -> Sequence {
         .then(RotateArm::to_calibration())
         .then(calibrate_at_source_zone())
         .then(RotateArm::idle())
+        .then(
+            Move::start_from(Landmark::SourceZone)
+                .to(Landmark::CentralRightCrossing)
+                .to(Landmark::TemporaryStorageZone).rotate_between(0.5, 0.8),
+        )
+        .then(RotateArm::to_calibration())
+        .then(calibrate_at_temporary_storage_zone())
+        .then(RotateArm::idle())
+        .then(
+            Move::start_from(Landmark::TemporaryStorageZone)
+                .to(Landmark::UpperLeftTurn)
+                .to(Landmark::FinalProcessingZone),
+        )
+        .then(RotateArm::to_calibration())
+        .then(calibrate_at_final_processing_zone())
+        .then(RotateArm::idle())
+        .then(
+            Move::start_from(Landmark::FinalProcessingZone)
+                .to(Landmark::UpperRightTurn)
+                .to(Landmark::Start),
+        )
 }
 
 fn reset() -> Sequence {
