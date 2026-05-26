@@ -6,12 +6,7 @@ use crate::{
     ROBOT,
     control::{
         actions::{
-            extend_arm::{ExtendArm, RetractArm},
-            general::{OneShot, Sequence, WaitFor},
-            lift_arm::{LiftArm, LowerArm},
-            r#move::Move,
-            rotate_arm::RotateArm,
-            rotate_claw::RotateClaw, stop::Stop,
+            extend_arm::{ExtendArm, RetractArm}, find_qr::FindQr, general::{OneShot, Sequence, WaitFor}, lift_arm::{LiftArm, LowerArm}, r#move::Move, rotate_arm::RotateArm, rotate_claw::RotateClaw, stop::Stop
         },
         landmark::Landmark,
         routines::{
@@ -29,7 +24,11 @@ pub fn test_sequence() -> Sequence {
         .then(
             Move::start_from(Landmark::Start)
                 .to(Landmark::QrZone)
-                .to(Landmark::SourceZone),
+        )
+        .then(FindQr::new())
+        .then(
+            Move::start_from(Landmark::QrZone)
+                .to(Landmark::SourceZone)
         )
         .then(RotateArm::to_calibration())
         .then(calibrate_at_source_zone())
