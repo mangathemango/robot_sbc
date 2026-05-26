@@ -8,7 +8,7 @@ use glam::Vec2;
 
 use crate::{
     ROBOT,
-    control::actions::Action,
+    control::{actions::Action, landmark::Landmark},
     devices::maixcam::circle::MaixcamCircleColor,
     math::{PidController, Pose, Twist},
 };
@@ -131,6 +131,11 @@ impl Action for CalibrateSource {
         self.state == CalibrateState::MovingToTarget
             && self.linear_pid.is_settled_for(Duration::from_millis(1000))
             && self.angular_pid.is_settled_for(Duration::from_millis(100))
+    }
+
+    fn stop(&mut self) {
+        ROBOT.stm32_controller().set_twist(Twist::ZERO);
+        ROBOT.odometry_state().set_current_landmark(Landmark::SourceZone);
     }
 }
 
