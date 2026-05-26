@@ -57,7 +57,7 @@ pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Seque
                 let maixcam = ROBOT.maixcam_state();
                 let circle = maixcam.find_ring(&circle_color);
                 if let Some(circle) = circle {
-                    return circle.speed < 0.01; 
+                    return circle.speed < 0.1; 
                 }
                 false
             },
