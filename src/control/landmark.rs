@@ -59,12 +59,12 @@ impl Landmark {
             },
 
             Landmark::UpperRightTurn => Pose {
-                position: Vec2::new(0.10, 0.90),
+                position: Vec2::new(0.05, 0.90),
                 rotation: PI,
             },
 
             Landmark::MrGlungus => Pose {
-                position: Vec2::new(0.05, 0.10),
+                position: Vec2::new(0.05, 0.05),
                 rotation: PI,
             },
 
