@@ -18,6 +18,7 @@ use crate::{
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(set_current_landmark(Landmark::TemporaryStorageZone))
+        .then(RotateArm::to_calibration())
         .then(calibrate_at_temporary_storage_zone())
 
 }
