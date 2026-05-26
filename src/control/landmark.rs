@@ -44,7 +44,7 @@ impl Landmark {
             },
 
             Landmark::TemporaryStorageZone => Pose {
-                position: Vec2::new(1.0, 0.5),
+                position: Vec2::new(0.95, 0.5),
                 rotation: 0.0,
             },
 

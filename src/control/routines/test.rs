@@ -1,7 +1,5 @@
 use std::time::Duration;
 
-use sysinfo::ProcessStatus::Stop;
-
 use crate::{
     ROBOT,
     control::{
@@ -11,7 +9,7 @@ use crate::{
             lift_arm::{LiftArm, LowerArm},
             r#move::Move,
             rotate_arm::RotateArm,
-            rotate_claw::RotateClaw,
+            rotate_claw::RotateClaw, stop::Stop,
         },
         landmark::Landmark,
         routines::{
