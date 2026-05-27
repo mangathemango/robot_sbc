@@ -149,7 +149,7 @@ pub fn place_all_materials_on_ground_2() -> RuntimeSequence {
         if let Some(queue) = queue {
             queue.into_iter().enumerate().for_each(|(index, color)| {
                 sequence.enqueue(grab_material_from_storage(index as u8));
-                sequence.enqueue(place_material_stacked(color));
+                sequence.enqueue(place_material_ground(color));
             });
         }
         sequence
