@@ -11,7 +11,7 @@ pub fn paragraph(f: &mut Frame, area: Rect, title: &str, text: String) {
 }
 
 pub fn format_radian(rad: f32) -> String {
-    format!("{:.2}π rad ({:.2}°)", rad / PI, rad.to_degrees())
+    format!("{:.4}π rad ({:.4}°)", rad / PI, rad.to_degrees())
 }
 
 pub fn read_temperature() -> Option<f32> {
