@@ -90,7 +90,7 @@ impl ArmRotationPreset {
             },
             Self::Placement(color) => match color {
                 MaixcamCircleColor::Blue => todo!("Needs checking"),
-                MaixcamCircleColor::Green => todo!("Needs checking"),
+                MaixcamCircleColor::Green => 63,
                 MaixcamCircleColor::Red => todo!("Needs checking"),
             },
             Self::Calibration => 63,

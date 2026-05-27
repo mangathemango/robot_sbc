@@ -3,8 +3,7 @@ use std::{f32::consts::PI, time::Duration};
 use glam::Vec2;
 
 use crate::{
-    ROBOT,
-    control::{
+    ROBOT, control::{
         actions::{
             extend_arm::{ExtendArm, RetractArm},
             find_qr::FindQr,
@@ -21,21 +20,21 @@ use crate::{
                 calibrate_at_final_processing_zone, calibrate_at_source_zone,
                 calibrate_at_temporary_storage_zone,
             },
-            material_handling::pick_up_all_materials_from_source_1,
+            material_handling::{grab_material_from_storage, pick_up_all_materials_from_source_1, place_material_ground},
             navigation::set_current_landmark,
             utils::{
                 beep, set_oled_display_text_qr, set_oled_display_text_start,
                 set_oled_display_text_stop,
             },
         },
-    },
-    math::Pose,
+    }, devices::maixcam::circle::MaixcamCircleColor, math::Pose
 };
 
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(set_oled_display_text_start())
-        .then(movement_sequence())
+        .then(grab_material_from_storage(0))
+        .then(place_material_ground(MaixcamCircleColor::Green))
 }
 
 fn movement_sequence() -> Sequence {

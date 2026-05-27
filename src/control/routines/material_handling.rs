@@ -163,28 +163,24 @@ fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
         .then(LiftArm::up())
 }
 
-fn grab_material_from_storage(index: u8) -> Sequence {
+pub fn grab_material_from_storage(index: u8) -> Sequence {
     Sequence::new(format!("Grabbing material from storage {}", index).as_str())
         .then(LiftArm::up())
         .then(RetractArm::back())
-        .then(RotateClaw::open())
+        .then(RotateClaw::soft_open())
         .then(RotateArm::to_storage(index))
-        .then(LowerArm::to_storage_placing())
-        .then(ExtendArm::to_storage_placing_drop(index))
+        .then(LowerArm::to_storage_grabbing())
+        .then(ExtendArm::to_storage_grabbing(index))
         .then(RotateClaw::close())
         .then(LiftArm::up())
 }
 
-fn place_material_ground(color: MaixcamCircleColor) -> Sequence {
+pub fn place_material_ground(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Placing {:?} material on the ground", color).as_str())
-        .then(LiftArm::up())
-        .then(ExtendArm::to_placement(color))
-        .then(RotateClaw::close())
         .then(RotateArm::to_placement(color))
+        .then(ExtendArm::to_placement(color))
         .then(LowerArm::to_ground())
         .then(RotateClaw::open())
-        .then(LiftArm::up())
-        .then(RetractArm::back())
 }
 
 fn place_material_stacked(color: MaixcamCircleColor) -> Sequence {
