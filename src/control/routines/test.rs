@@ -32,9 +32,10 @@ use crate::{
 
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
-        .then(set_oled_display_text_start())
-        .then(grab_material_from_storage(0))
-        .then(place_material_ground(MaixcamCircleColor::Green))
+        .then(movement_sequence())
+        // .then(set_oled_display_text_start())
+        // .then(grab_material_from_storage(0))
+        // .then(place_material_ground(MaixcamCircleColor::Green))
 }
 
 fn movement_sequence() -> Sequence {

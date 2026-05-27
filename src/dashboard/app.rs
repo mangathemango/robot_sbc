@@ -10,7 +10,7 @@ use crossterm::{
 
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{ROBOT, control::{actions::{rotate_arm::RotateArm, rotate_claw::{ClawRotationPreset, RotateClaw}, stop::StopMovement}, routines::{test::reset, utils::beep}}, dashboard::layout::ui, devices::stm32::command::Stm32Command::Beep};
+use crate::{ROBOT, control::{actions::{extend_arm::ArmExtendPreset, rotate_arm::{ArmRotationPreset, RotateArm}, rotate_claw::{ClawRotationPreset, RotateClaw}, stop::StopMovement}, routines::{test::reset, utils::beep}}, dashboard::layout::ui, devices::stm32::command::Stm32Command::Beep};
 
 pub fn start() {
     thread::spawn(|| {
@@ -56,22 +56,22 @@ fn run() -> Result<(), io::Error> {
                         ROBOT.action_queue_mut().enqueue(reset());
                     }
                     KeyCode::Char('z') => {
-                        ROBOT.stm32_controller().set_claw_servo(8);
+                        ROBOT.stm32_controller().set_claw_servo(ClawRotationPreset::Close.to_angle());
                     }
                     KeyCode::Char('x') => {
-                        ROBOT.stm32_controller().set_claw_servo(160);
+                        ROBOT.stm32_controller().set_claw_servo(ClawRotationPreset::Open.to_angle());
                     }
                     KeyCode::Char('c') => {
-                        ROBOT.stm32_controller().set_yaw_servo(180);
+                        ROBOT.stm32_controller().set_yaw_servo(ArmRotationPreset::Idle.to_angle());
                     }
                     KeyCode::Char('v') => {
-                        ROBOT.stm32_controller().set_yaw_servo(65);
+                        ROBOT.stm32_controller().set_yaw_servo(ArmRotationPreset::Calibration.to_angle());
                     }
                     KeyCode::Char('a') => {
-                        ROBOT.stm32_controller().set_horizontal_arm_position(1550);
+                        ROBOT.stm32_controller().set_horizontal_arm_position(ArmExtendPreset::Calibration.to_position());
                     }
                     KeyCode::Char('s') => {
-                        ROBOT.stm32_controller().set_horizontal_arm_position(0);
+                        ROBOT.stm32_controller().set_horizontal_arm_position(ArmExtendPreset::Forward.to_position());
                     }
                     _ => ()
                 };
