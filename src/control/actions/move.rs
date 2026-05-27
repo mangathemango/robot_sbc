@@ -26,7 +26,7 @@ impl Default for Move {
             linear_pid: PidController::new(1.0, 0.0, 0.2, 0.001, 0.0),
             angular_pid: PidController::new(-0.006, -0.0005, -0.0005, 0.1, 1.0),
             settle_time: Duration::from_millis(1000),
-            max_speed: 0.010,
+            max_speed: 0.012,
         }
     }
 }
