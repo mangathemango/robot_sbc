@@ -55,7 +55,7 @@ pub fn place_material_into_storage(index: u8) -> Sequence {
     Sequence::new(format!("Placing material into storage {}", index).as_str())
         .then(LiftArm::up())
         .then(ExtendArm::to_storage_placing_spin(index))
-        .then(RotateArm::to_storage(index))
+        .then(RotateArm::to_storage(index).slow())
         .then(ExtendArm::to_storage_placing_drop(index))
         .then(WaitFor::new(Duration::from_millis(250)))
         .then(RotateClaw::open())
@@ -98,7 +98,6 @@ pub fn place_material_ground(color: MaixcamCircleColor) -> Sequence {
 }
 
 pub fn pick_up_all_materials_from_ground_1() -> RuntimeSequence {
-    todo!("Not done yet");
     RuntimeSequence::new(|| {
         let queue = ROBOT.qr_state().color_queue_1;
 
@@ -117,15 +116,15 @@ pub fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Grabbing {:?} material from ground", color).as_str())
         .then(LiftArm::up())
         .then(RotateArm::to_placement(color).slow())
-        .then(ExtendArm::to_placement(color))
+        .then(ExtendArm::to_ground_pregrab(color))
         .then(LowerArm::to_ground(color))
+        .then(ExtendArm::to_placement(color))
         .then(RotateClaw::close())
 }
 
 
 
 pub fn pick_up_all_materials_from_source_2() -> RuntimeSequence {
-    todo!("Not done yet");
     RuntimeSequence::new(|| {
         let queue = ROBOT.qr_state().color_queue_2;
 
@@ -143,7 +142,6 @@ pub fn pick_up_all_materials_from_source_2() -> RuntimeSequence {
 
 
 pub fn place_all_materials_on_ground_2() -> RuntimeSequence {
-    todo!("Not done yet");
     RuntimeSequence::new(|| {
         let queue = ROBOT.qr_state().color_queue_2;
 
@@ -160,7 +158,6 @@ pub fn place_all_materials_on_ground_2() -> RuntimeSequence {
 
 
 pub fn pick_up_all_materials_from_ground_2() -> RuntimeSequence {
-    todo!("Not done yet");
     RuntimeSequence::new(|| {
         let queue = ROBOT.qr_state().color_queue_2;
 

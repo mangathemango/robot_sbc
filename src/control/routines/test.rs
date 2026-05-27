@@ -3,7 +3,8 @@ use std::{f32::consts::PI, time::Duration};
 use glam::Vec2;
 
 use crate::{
-    ROBOT, control::{
+    ROBOT,
+    control::{
         actions::{
             extend_arm::{ExtendArm, RetractArm},
             find_qr::FindQr,
@@ -20,27 +21,27 @@ use crate::{
                 calibrate_at_final_processing_zone, calibrate_at_source_zone,
                 calibrate_at_temporary_storage_zone,
             },
-            material_handling::{grab_material_from_ground, grab_material_from_storage, pick_up_all_materials_from_source_1, place_all_materials_on_ground_1, place_material_ground, place_material_into_storage},
+            material_handling::{
+                grab_material_from_ground, grab_material_from_storage,
+                pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2,
+                pick_up_all_materials_from_source_1, pick_up_all_materials_from_source_2,
+                place_all_materials_on_ground_1, place_all_materials_on_ground_2,
+                place_material_ground, place_material_into_storage,
+            },
             navigation::set_current_landmark,
             utils::{
                 beep, set_oled_display_text_qr, set_oled_display_text_start,
                 set_oled_display_text_stop,
             },
         },
-    }, devices::maixcam::circle::MaixcamCircleColor, math::Pose
+    },
+    devices::maixcam::circle::MaixcamCircleColor,
+    math::Pose,
 };
 
 pub fn test_sequence() -> Sequence {
-    Sequence::new("Test Sequence")
-        .then(movement_sequence())
-        // .then(set_oled_display_text_start())
-        // .then(grab_material_from_ground(MaixcamCircleColor::Green))
-        // .then(place_material_into_storage(0))
-        // .then(grab_material_from_ground(MaixcamCircleColor::Red))
-        // .then(place_material_into_storage(1))
-        // .then(grab_material_from_ground(MaixcamCircleColor::Blue))
-        // .then(place_material_into_storage(2))
-        // .then(place_material_ground(MaixcamCircleColor::Green))
+    Sequence::new("Test Sequence").then(movement_sequence())
+    // .then(place_material_ground(MaixcamCircleColor::Green))
 }
 
 fn movement_sequence() -> Sequence {
@@ -60,12 +61,13 @@ fn movement_sequence() -> Sequence {
             Move::start_from(Landmark::SourceZone)
                 .to(Landmark::CentralRightCrossing)
                 .to(Landmark::TemporaryStorageZone)
-                .rotate_between(0.9, 0.95),
+                .rotate_between(0.95, 1.0),
         )
         .then(RotateArm::to_calibration())
         .then(calibrate_at_temporary_storage_zone())
         .then(place_all_materials_on_ground_1())
-        .then(WaitFor::new(Duration::from_secs(100)))
+        .then(pick_up_all_materials_from_ground_1())
+        .then(reset_runtime())
         .then(
             Move::start_from(Landmark::TemporaryStorageZone)
                 .to(Landmark::UpperLeftTurn)
@@ -73,7 +75,36 @@ fn movement_sequence() -> Sequence {
         )
         .then(RotateArm::to_calibration())
         .then(calibrate_at_final_processing_zone())
+        .then(place_all_materials_on_ground_1())
+        .then(reset_runtime())
+        .then(
+            Move::start_from(Landmark::FinalProcessingZone)
+                .to(Landmark::UpperRightTurn)
+                .to(Landmark::SourceZone),
+        )
+        .then(RotateArm::to_calibration())
+        .then(calibrate_at_source_zone())
+        .then(pick_up_all_materials_from_source_2())
         .then(RotateArm::idle())
+        .then(
+            Move::start_from(Landmark::SourceZone)
+                .to(Landmark::CentralRightCrossing)
+                .to(Landmark::TemporaryStorageZone)
+                .rotate_between(0.95, 1.0),
+        )
+        .then(RotateArm::to_calibration())
+        .then(calibrate_at_temporary_storage_zone())
+        .then(place_all_materials_on_ground_2())
+        .then(pick_up_all_materials_from_ground_2())
+        .then(reset_runtime())
+        .then(
+            Move::start_from(Landmark::TemporaryStorageZone)
+                .to(Landmark::UpperLeftTurn)
+                .to(Landmark::FinalProcessingZone),
+        )
+        .then(RotateArm::to_calibration())
+        .then(calibrate_at_final_processing_zone())
+        .then(reset_runtime())
         .then(
             Move::start_from(Landmark::FinalProcessingZone)
                 .to(Landmark::UpperRightTurn)
@@ -86,8 +117,8 @@ fn movement_sequence() -> Sequence {
                     rotation: PI,
                 })),
         )
-        .then(set_oled_display_text_stop())
-        .then(StopMovement::new())
+    // .then(set_oled_display_text_stop())
+    // .then(StopMovement::new())
 }
 
 pub fn reset() -> Sequence {
@@ -99,6 +130,14 @@ pub fn reset() -> Sequence {
         .then(RotateArm::idle())
         .then(ExtendArm::to_calibration())
         .then(RotateClaw::open())
+        .then(beep())
+}
+
+pub fn reset_runtime() -> Sequence {
+    Sequence::new("Resetting...")
+        .then(StopMovement::new())
+        .then(RotateArm::idle().slow())
+        .then(ExtendArm::to_calibration())
         .then(beep())
 }
 

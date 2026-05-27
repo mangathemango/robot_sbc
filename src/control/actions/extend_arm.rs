@@ -18,7 +18,7 @@ impl ExtendArm {
     pub fn to_position(position: u16) -> Self {
         ExtendArm {
             target_position: position,
-            stable_time: Duration::from_millis(500),
+            stable_time: Duration::from_millis(250),
             ..Default::default()
         }
     }
@@ -54,6 +54,10 @@ impl ExtendArm {
 
     pub fn to_placement(color: MaixcamCircleColor) -> Self {
         Self::to_preset(ArmExtendPreset::GroundPlacement(color))
+    }
+
+    pub fn to_ground_pregrab(color: MaixcamCircleColor) -> Self {
+        Self::to_position(ArmExtendPreset::GroundPlacement(color).to_position() + 100)
     }
 
     pub fn back() -> Self {
