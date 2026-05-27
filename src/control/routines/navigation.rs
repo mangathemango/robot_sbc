@@ -13,5 +13,6 @@ pub fn move_to_qr() -> Sequence {
 pub fn set_current_landmark(landmark: Landmark) -> OneShot {
     OneShot::new(move || {
         ROBOT.odometry_state_mut().set_current_landmark(landmark);
+        ROBOT.odometry_state_mut().set_current_rotation(landmark.pose());
     })
 }

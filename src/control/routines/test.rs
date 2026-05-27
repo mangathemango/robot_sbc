@@ -87,6 +87,7 @@ fn movement_sequence() -> Sequence {
 
 pub fn reset() -> Sequence {
     Sequence::new("Resetting...")
+        .then(set_current_landmark(Landmark::Start))
         .then(StopMovement::new())
         .then(ExtendArm::forward())
         .then(LiftArm::up())

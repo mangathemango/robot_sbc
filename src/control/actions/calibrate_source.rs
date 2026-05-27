@@ -135,7 +135,7 @@ impl Action for CalibrateSource {
 
     fn stop(&mut self) {
         ROBOT.stm32_controller().set_twist(Twist::ZERO);
-        ROBOT.odometry_state().set_current_position(Landmark::SourceZone.pose());
+        ROBOT.odometry_state().set_current_pose(Landmark::SourceZone.pose());
     }
 }
 
