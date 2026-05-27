@@ -34,9 +34,11 @@ use crate::{
 
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
-        .then(set_current_landmark(Landmark::TemporaryStorageZone))
-        .then(RotateArm::to_calibration())
-        .then(calibrate_at_temporary_storage_zone())
+        .then(beep())
+        .then(WaitFor::new(Duration::from_millis(500)))
+        .then(beep())
+        .then(WaitFor::new(Duration::from_millis(500)))
+        .then(beep())
 }
 
 fn movement_sequence() -> Sequence {
