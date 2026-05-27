@@ -143,6 +143,7 @@ impl Display for RuntimeSequence
 
 pub struct OneShot {
     f: Box<dyn FnMut() + Send + Sync>,
+    elapsed: Duration
 }
 
 impl OneShot {
@@ -150,7 +151,7 @@ impl OneShot {
     where
         F: FnMut() + 'static + Send + Sync,
     {
-        Self { f: Box::new(f) }
+        Self { f: Box::new(f) , elapsed: Duration::ZERO}
     }
 }
 
@@ -159,8 +160,12 @@ impl Action for OneShot {
         (self.f)()
     }
 
+    fn update(&mut self, dt: Duration) {
+        self.elapsed += dt    
+    }
+
     fn is_finished(&self) -> bool {
-        true
+        self.elapsed > Duration::from_millis(100)
     }
 }
 
