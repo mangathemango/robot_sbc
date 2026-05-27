@@ -76,6 +76,9 @@ fn run() -> Result<(), io::Error> {
                     KeyCode::Char('d') => {
                         ROBOT.stm32_controller().set_vertical_arm_position(ArmLiftPreset::Up.to_position());
                     }
+                    KeyCode::Char('f') => {
+                        ROBOT.stm32_controller().set_vertical_arm_position(ArmLiftPreset::Source.to_position());
+                    }
                     _ => ()
                 };
                 if key.code == KeyCode::Char('q') {
