@@ -16,3 +16,10 @@ pub fn set_current_landmark(landmark: Landmark) -> OneShot {
         ROBOT.odometry_state_mut().set_current_rotation(landmark.pose());
     })
 }
+
+
+pub fn set_current_landmark_position(landmark: Landmark) -> OneShot {
+    OneShot::new(move || {
+        ROBOT.odometry_state_mut().set_current_landmark(landmark);
+    })
+}
