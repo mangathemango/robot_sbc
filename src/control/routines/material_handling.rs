@@ -173,7 +173,6 @@ pub fn pick_up_all_materials_from_ground_2() -> RuntimeSequence {
 }
 
 pub fn place_all_materials_stacked() -> RuntimeSequence {
-    todo!("Not done yet");
     RuntimeSequence::new(|| {
         let queue = ROBOT.qr_state().color_queue_2;
 
@@ -191,7 +190,6 @@ pub fn place_all_materials_stacked() -> RuntimeSequence {
 
 
 fn place_material_stacked(color: MaixcamCircleColor) -> Sequence {
-    todo!("Not done yet");
     Sequence::new(format!("Stacking {:?} material", color).as_str())
         .then(LiftArm::up())
         .then(ExtendArm::to_placement(color))

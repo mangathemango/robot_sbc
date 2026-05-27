@@ -22,11 +22,7 @@ use crate::{
                 calibrate_at_temporary_storage_zone,
             },
             material_handling::{
-                grab_material_from_ground, grab_material_from_storage,
-                pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2,
-                pick_up_all_materials_from_source_1, pick_up_all_materials_from_source_2,
-                place_all_materials_on_ground_1, place_all_materials_on_ground_2,
-                place_material_ground, place_material_into_storage,
+                grab_material_from_ground, grab_material_from_storage, pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2, pick_up_all_materials_from_source_1, pick_up_all_materials_from_source_2, place_all_materials_on_ground_1, place_all_materials_on_ground_2, place_all_materials_stacked, place_material_ground, place_material_into_storage
             },
             navigation::set_current_landmark,
             utils::{
@@ -104,6 +100,7 @@ fn movement_sequence() -> Sequence {
         )
         .then(RotateArm::to_calibration())
         .then(calibrate_at_final_processing_zone())
+        .then(place_all_materials_stacked())
         .then(reset_runtime())
         .then(
             Move::start_from(Landmark::FinalProcessingZone)

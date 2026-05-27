@@ -109,7 +109,7 @@ impl ArmLiftPreset {
                 }
             },
             ArmLiftPreset::Source => 15000,
-            ArmLiftPreset::Stack => todo!("Needs checking"),
+            ArmLiftPreset::Stack => 17000,
         }
     }
 }
