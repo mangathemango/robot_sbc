@@ -51,7 +51,7 @@ pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Seque
         .then(RotateClaw::close())
 }
 
-fn place_material_into_storage(index: u8) -> Sequence {
+pub fn place_material_into_storage(index: u8) -> Sequence {
     Sequence::new(format!("Placing material into storage {}", index).as_str())
         .then(LiftArm::up())
         .then(ExtendArm::to_storage_placing_spin(index))
@@ -93,7 +93,7 @@ pub fn place_material_ground(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Placing {:?} material on the ground", color).as_str())
         .then(RotateArm::to_placement(color).slow())
         .then(ExtendArm::to_placement(color))
-        .then(LowerArm::to_ground())
+        .then(LowerArm::to_ground(color))
         .then(RotateClaw::open())
 }
 
@@ -113,16 +113,13 @@ pub fn pick_up_all_materials_from_ground_1() -> RuntimeSequence {
     })
 }
 
-fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
-    todo!("Not done yet");
+pub fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Grabbing {:?} material from ground", color).as_str())
         .then(LiftArm::up())
-        .then(RotateClaw::open())
         .then(RotateArm::to_placement(color).slow())
         .then(ExtendArm::to_placement(color))
-        .then(LowerArm::to_ground())
+        .then(LowerArm::to_ground(color))
         .then(RotateClaw::close())
-        .then(LiftArm::up())
 }
 
 

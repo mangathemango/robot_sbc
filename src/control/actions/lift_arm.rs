@@ -1,6 +1,6 @@
 use std::{fmt::Display, time::Duration};
 
-use crate::{ROBOT, control::actions::Action};
+use crate::{ROBOT, control::actions::Action, devices::maixcam::circle::MaixcamCircleColor};
 
 pub type LowerArm = LiftArm;
 
@@ -46,8 +46,8 @@ impl LiftArm {
         Self::to_preset(ArmLiftPreset::StorageGrabbing)
     }
 
-    pub fn to_ground() -> Self {
-        Self::to_preset(ArmLiftPreset::Ground)
+    pub fn to_ground(color: MaixcamCircleColor) -> Self {
+        Self::to_preset(ArmLiftPreset::Ground(color))
     }
 
     pub fn to_stacked() -> Self {
@@ -91,7 +91,7 @@ pub enum ArmLiftPreset {
     StoragePlacing,
     StorageGrabbing,
     Source,
-    Ground,
+    Ground(MaixcamCircleColor),
     Stack,
 }
 
@@ -101,7 +101,13 @@ impl ArmLiftPreset {
             ArmLiftPreset::Up => 0,
             ArmLiftPreset::StoragePlacing => 0,
             ArmLiftPreset::StorageGrabbing => 7500,
-            ArmLiftPreset::Ground => 37500,
+            ArmLiftPreset::Ground(color) => {
+                match color {
+                    MaixcamCircleColor::Blue => 35000,
+                    MaixcamCircleColor::Green => 36400,
+                    MaixcamCircleColor::Red => 36400
+                }
+            },
             ArmLiftPreset::Source => 15000,
             ArmLiftPreset::Stack => todo!("Needs checking"),
         }

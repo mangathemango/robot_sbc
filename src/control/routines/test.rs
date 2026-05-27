@@ -20,7 +20,7 @@ use crate::{
                 calibrate_at_final_processing_zone, calibrate_at_source_zone,
                 calibrate_at_temporary_storage_zone,
             },
-            material_handling::{grab_material_from_storage, pick_up_all_materials_from_source_1, place_material_ground},
+            material_handling::{grab_material_from_ground, grab_material_from_storage, pick_up_all_materials_from_source_1, place_all_materials_on_ground_1, place_material_ground, place_material_into_storage},
             navigation::set_current_landmark,
             utils::{
                 beep, set_oled_display_text_qr, set_oled_display_text_start,
@@ -34,7 +34,12 @@ pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
         .then(movement_sequence())
         // .then(set_oled_display_text_start())
-        // .then(grab_material_from_storage(0))
+        // .then(grab_material_from_ground(MaixcamCircleColor::Green))
+        // .then(place_material_into_storage(0))
+        // .then(grab_material_from_ground(MaixcamCircleColor::Red))
+        // .then(place_material_into_storage(1))
+        // .then(grab_material_from_ground(MaixcamCircleColor::Blue))
+        // .then(place_material_into_storage(2))
         // .then(place_material_ground(MaixcamCircleColor::Green))
 }
 
@@ -59,7 +64,7 @@ fn movement_sequence() -> Sequence {
         )
         .then(RotateArm::to_calibration())
         .then(calibrate_at_temporary_storage_zone())
-        .then(RotateArm::idle().slow())
+        .then(place_all_materials_on_ground_1())
         .then(WaitFor::new(Duration::from_secs(100)))
         .then(
             Move::start_from(Landmark::TemporaryStorageZone)
