@@ -4,16 +4,19 @@ use crate::{ROBOT, control::actions::Action, devices::maixcam::circle::MaixcamCi
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct RotateArm {
-    pub initial_angle: u8,
+    pub initial_angle: Option<u8>,
     pub target_angle: u8,
+    pub current_angle: u8,
     pub elapsed_time: Duration,
     pub preset: Option<ArmRotationPreset>,
+    pub step_time: Duration,
 }
 
 impl RotateArm {
     pub fn to_angle(target_angle: u8) -> Self {
         Self {
             target_angle,
+            step_time: Duration::from_millis(20),
             ..Default::default()
         }
     }
@@ -46,20 +49,48 @@ impl RotateArm {
 impl Action for RotateArm {
     fn start(&mut self) {
         self.initial_angle = ROBOT.stm32_state().yaw_servo_current_angle;
-        let stm32_controller = ROBOT.stm32_controller();
-        stm32_controller.set_yaw_servo(self.target_angle);
+        if let Some(initial_angle) = self.initial_angle {
+            self.current_angle = initial_angle;
+        }
     }
 
     fn update(&mut self, dt: Duration) {
-        let stm32_controller = ROBOT.stm32_controller();
-        stm32_controller.set_yaw_servo(self.target_angle);
-        self.elapsed_time += dt
+        if let Some(initial_angle) = self.initial_angle {
+            self.current_angle = initial_angle;
+            self.elapsed_time += dt;
+            
+            let total_steps =
+                initial_angle.abs_diff(self.target_angle);
+            
+        let current_step =
+            (self.elapsed_time.as_millis()
+            / self.step_time.as_millis()) as u8;
+
+        let clamped_step =
+            current_step.min(total_steps);
+
+        // Determine direction
+        self.current_angle =
+            if self.target_angle >= initial_angle {
+                initial_angle + clamped_step
+            } else {
+                initial_angle - clamped_step
+            };
+            
+            ROBOT.stm32_controller().set_yaw_servo(
+                self.current_angle
+            );
+        } else {
+            self.current_angle = self.target_angle;
+            ROBOT.stm32_controller().set_yaw_servo(
+                self.target_angle
+            );
+        }
     }
 
     fn is_finished(&self) -> bool {
-        self.elapsed_time > Duration::from_millis(250)
+        self.current_angle == self.target_angle
     }
-
     fn stop(&mut self) {}
 }
 

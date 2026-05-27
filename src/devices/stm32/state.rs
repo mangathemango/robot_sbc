@@ -17,7 +17,7 @@ pub struct Stm32State {
     pub driver_is_connected: bool,
     pub start_flag: Arc<AtomicBool>,
 
-    pub yaw_servo_current_angle: u8,
+    pub yaw_servo_current_angle: Option<u8>,
     pub claw_servo_current_angle: u8,
 
     pub horizontal_arm_position: u16,
@@ -47,7 +47,7 @@ impl Stm32State {
                 self.claw_servo_current_angle = angle;
             }
             Stm32Command::SetYawServoAngle { angle } => {
-                self.yaw_servo_current_angle = angle;
+                self.yaw_servo_current_angle = Some(angle);
             }
             _ => (),
         }
@@ -129,7 +129,7 @@ impl Display for Stm32State {
             wheel_errors[2],
             self.actual_wheel_velocities[3],
             wheel_errors[3],
-            self.yaw_servo_current_angle,
+            self.yaw_servo_current_angle.unwrap_or(0),
             self.claw_servo_current_angle,
             self.vertical_arm_position,
             self.horizontal_arm_position,
