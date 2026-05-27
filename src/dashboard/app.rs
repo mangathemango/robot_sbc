@@ -56,7 +56,7 @@ fn run() -> Result<(), io::Error> {
                         ROBOT.action_queue_mut().enqueue(reset());
                     }
                     KeyCode::Char('z') => {
-                        ROBOT.stm32_controller().set_claw_servo(ClawRotationPreset::Close.to_angle());
+                        ROBOT.stm32_controller().set_claw_servo(0);
                     }
                     KeyCode::Char('x') => {
                         ROBOT.stm32_controller().set_claw_servo(ClawRotationPreset::Open.to_angle());
