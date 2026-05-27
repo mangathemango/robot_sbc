@@ -57,7 +57,7 @@ impl ExtendArm {
     }
 
     pub fn to_ground_pregrab(color: MaixcamCircleColor) -> Self {
-        Self::to_position(ArmExtendPreset::GroundPlacement(color).to_position() + 100)
+        Self::to_position(ArmExtendPreset::GroundPlacement(color).to_position() + 200)
     }
 
     pub fn back() -> Self {
@@ -111,15 +111,15 @@ impl ArmExtendPreset {
             Self::Back => 4800,
             Self::Calibration => 2000,
             Self::StoragePlacingSpin(index) => match *index {
-                0 => 4450,
-                1 => 3000,
-                2 => 1950,
+                0 => 4350,
+                1 => 2900,
+                2 => 1850,
                 _ => 0,
             },
             Self::StoragePlacingDrop(index) => match *index {
-                0 => 4450,
-                1 => 3600,
-                2 => 1900,
+                0 => 4350,
+                1 => 3500,
+                2 => 1800,
                 _ => 0,
             },
             Self::StorageGrabbing(index) => match *index {
