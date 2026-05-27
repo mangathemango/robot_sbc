@@ -16,7 +16,7 @@ impl RotateArm {
     pub fn to_angle(target_angle: u8) -> Self {
         Self {
             target_angle,
-            step_time: Duration::from_millis(20),
+            step_time: Duration::from_millis(10),
             ..Default::default()
         }
     }
