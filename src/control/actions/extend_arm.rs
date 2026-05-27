@@ -104,7 +104,7 @@ impl ArmExtendPreset {
     pub fn to_position(&self) -> u16 {
         match self {
             Self::Forward => 0,
-            Self::Back => 4450,
+            Self::Back => 4800,
             Self::Calibration => 2000,
             Self::StoragePlacingSpin(index) => match *index {
                 0 => 4450,

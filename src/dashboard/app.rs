@@ -10,7 +10,7 @@ use crossterm::{
 
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{ROBOT, control::{actions::{rotate_arm::RotateArm, rotate_claw::{ClawRotationPreset, RotateClaw}}, routines::utils::beep}, dashboard::layout::ui};
+use crate::{ROBOT, control::{actions::{rotate_arm::RotateArm, rotate_claw::{ClawRotationPreset, RotateClaw}, stop::StopMovement}, routines::{test::reset, utils::beep}}, dashboard::layout::ui, devices::stm32::command::Stm32Command::Beep};
 
 pub fn start() {
     thread::spawn(|| {
@@ -47,8 +47,13 @@ fn run() -> Result<(), io::Error> {
                     }
                     KeyCode::Char('b') => {
                         ROBOT.action_queue_mut().abort();
-                        ROBOT.stm32_controller().set_wheel_velocities([0,0,0,0]);
-                        ROBOT.stm32_controller().beep();
+                        ROBOT.action_queue_mut().enqueue(StopMovement::new());
+                        ROBOT.action_queue_mut().enqueue(beep());
+                    }
+
+                    KeyCode::Char('r') => {
+                        ROBOT.action_queue_mut().abort();
+                        ROBOT.action_queue_mut().enqueue(reset());
                     }
                     KeyCode::Char('z') => {
                         ROBOT.stm32_controller().set_claw_servo(8);
