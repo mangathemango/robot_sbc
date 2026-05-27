@@ -1,7 +1,5 @@
 use std::{
-    f32::consts::{FRAC_PI_2, PI},
-    fmt::Display,
-    time::Duration,
+    cmp::Ordering, f32::consts::{FRAC_PI_2, PI}, fmt::Display, time::Duration
 };
 
 use glam::Vec2;
@@ -52,15 +50,16 @@ impl Action for CalibrateSource {
     }
 
     fn update(&mut self, dt: Duration) {
-        let circle = ROBOT.maixcam_state().find_priority_ring(&[
-            MaixcamCircleColor::Red,
-            MaixcamCircleColor::Green,
-            MaixcamCircleColor::Blue,
-        ]);
+        let circles = ROBOT.maixcam_state().circles.clone();
+        let chosen_circle = circles.iter().max_by(|a, b| {
+            a.position.y
+                .partial_cmp(&b.position.y)
+                .unwrap_or(Ordering::Equal)
+        });
         match self.state {
             CalibrateState::WaitingForUnstable => {
                 ROBOT.stm32_controller().set_twist(Twist::ZERO);
-                if let Some(circle) = circle {
+                if let Some(circle) = chosen_circle {
                     if circle.speed > self.circle_stable_speed {
                         self.timer += dt;
                         if self.timer > self.circle_stable_time {
@@ -74,7 +73,7 @@ impl Action for CalibrateSource {
 
             CalibrateState::WaitingForStable => {
                 ROBOT.stm32_controller().set_twist(Twist::ZERO);
-                if let Some(circle) = circle {
+                if let Some(circle) = chosen_circle {
                     if circle.speed < self.circle_stable_speed {
                         self.timer += dt;
                         if self.timer > self.circle_stable_time {
@@ -94,7 +93,7 @@ impl Action for CalibrateSource {
                     self.timer = Duration::ZERO;
                     return;
                 }
-                if let Some(circle) = circle {
+                if let Some(circle) = chosen_circle {
                     let current_rotation = ROBOT.odometry_state().current_pose.rotation;
                     // Move the robot linearly so that the circle ends up in the target position while keeping the initial rotation stable
                     let current_state = Pose {
