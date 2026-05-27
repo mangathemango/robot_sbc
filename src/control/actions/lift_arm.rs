@@ -26,7 +26,7 @@ impl LiftArm {
         Self {
             target_position: preset.to_position(),
             preset: Some(preset),
-            stable_time: Duration::from_millis(1000),
+            stable_time: Duration::from_millis(250),
             ..Default::default()
         }
     }
