@@ -16,9 +16,14 @@ impl RotateArm {
     pub fn to_angle(target_angle: u8) -> Self {
         Self {
             target_angle,
-            step_time: Duration::from_millis(10),
+            step_time: Duration::from_millis(3),
             ..Default::default()
         }
+    }
+
+    pub fn slow(mut self) -> Self {
+        self.step_time = Duration::from_millis(10);
+        self
     }
 
     pub fn to_preset(target_position: ArmRotationPreset) -> Self {
