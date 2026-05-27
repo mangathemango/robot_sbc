@@ -10,7 +10,7 @@ use crossterm::{
 
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{ROBOT, control::{actions::{extend_arm::ArmExtendPreset, rotate_arm::{ArmRotationPreset, RotateArm}, rotate_claw::{ClawRotationPreset, RotateClaw}, stop::StopMovement}, routines::{test::reset, utils::beep}}, dashboard::layout::ui, devices::stm32::command::Stm32Command::Beep};
+use crate::{ROBOT, control::{actions::{extend_arm::ArmExtendPreset, lift_arm::ArmLiftPreset, rotate_arm::{ArmRotationPreset, RotateArm}, rotate_claw::{ClawRotationPreset, RotateClaw}, stop::StopMovement}, routines::{test::reset, utils::beep}}, dashboard::layout::ui, devices::stm32::command::Stm32Command::Beep};
 
 pub fn start() {
     thread::spawn(|| {
@@ -72,6 +72,9 @@ fn run() -> Result<(), io::Error> {
                     }
                     KeyCode::Char('s') => {
                         ROBOT.stm32_controller().set_horizontal_arm_position(ArmExtendPreset::Forward.to_position());
+                    }
+                    KeyCode::Char('d') => {
+                        ROBOT.stm32_controller().set_vertical_arm_position(ArmLiftPreset::Up.to_position());
                     }
                     _ => ()
                 };
