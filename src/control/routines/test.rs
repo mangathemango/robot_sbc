@@ -136,6 +136,7 @@ pub fn reset() -> Sequence {
 pub fn reset_runtime() -> Sequence {
     Sequence::new("Resetting...")
         .then(StopMovement::new())
+        .then(LiftArm::up())
         .then(RotateArm::idle().slow())
         .then(ExtendArm::to_calibration())
         .then(beep())
