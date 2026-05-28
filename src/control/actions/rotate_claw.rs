@@ -60,9 +60,9 @@ pub enum ClawRotationPreset {
 impl ClawRotationPreset {
     pub fn to_angle(&self) -> u8 {
         match self {
-            ClawRotationPreset::Open => 160,
-            ClawRotationPreset::SoftOpen => 35,
-            ClawRotationPreset::Close => 11,
+            ClawRotationPreset::Open => 100,
+            ClawRotationPreset::SoftOpen => 45,
+            ClawRotationPreset::Close => 21,
         }
     }
 }

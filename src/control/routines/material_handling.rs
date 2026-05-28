@@ -192,12 +192,8 @@ pub fn place_all_materials_stacked() -> RuntimeSequence {
 
 fn place_material_stacked(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Stacking {:?} material", color).as_str())
-        .then(LiftArm::up())
-        .then(ExtendArm::to_placement(color))
-        .then(RotateClaw::close())
         .then(RotateArm::to_placement(color).slow())
+        .then(ExtendArm::to_placement(color))
         .then(LowerArm::to_stacked())
         .then(RotateClaw::open())
-        .then(LiftArm::up())
-        .then(RetractArm::back())
 }
