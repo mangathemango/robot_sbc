@@ -4,11 +4,9 @@ pub mod message;
 pub mod sample;
 pub mod state;
 use std::{
-    ops::Div,
     time::{Duration, Instant},
 };
 
-use glam::Vec2;
 
 use crate::devices::maixcam::{
     driver::MaixcamDriver, message::MaixcamMessage, state::MaixcamState,

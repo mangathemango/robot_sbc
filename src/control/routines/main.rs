@@ -1,35 +1,48 @@
-use std::time::Instant;
-
-use crate::control::{actions::general::Sequence, routines::{
-    calibration::{
-        calibrate_at_final_processing_zone, calibrate_at_final_processing_zone_stacked,
-        calibrate_at_source_zone, calibrate_at_temporary_storage_zone,
+use crate::control::{
+    actions::{general::Sequence, rotate_arm::RotateArm},
+    routines::{
+        calibration::{
+            calibrate_at_final_processing_zone, calibrate_at_final_processing_zone_stacked, calibrate_at_source_zone, calibrate_at_temporary_storage_zone
+        },
+        material_handling::{
+            pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2,
+            pick_up_all_materials_from_source_1, pick_up_all_materials_from_source_2,
+            place_all_materials_on_ground_1, place_all_materials_on_ground_2,
+            place_all_materials_stacked,
+        },
+        navigation::{
+            move_back_to_start, move_to_final_processing_zone, move_to_qr_and_find_qr,
+            move_to_source_zone_from_final_processing_zone, move_to_source_zone_from_qr,
+            move_to_temporary_storage_zone,
+        },
+        utils::{beep, initialize, reset_arm_state},
     },
-    navigation::*,
-    material_handling::{pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2, place_all_materials_on_ground_1, place_all_materials_on_ground_2, place_all_materials_stacked},
-    utils::{
-        beep, set_oled_display_text_qr, set_oled_display_text_start, set_oled_display_text_stop, setup, wait_for_qr
-    },
-}};
+};
 
 pub fn main_sequence() -> Sequence {
     Sequence::new("Main Sequence")
-        .then(setup())
         .then(beep())
-        .then(set_oled_display_text_start())
-        .then(move_to_qr())
-        .then(wait_for_qr())
-        .then(set_oled_display_text_qr())
-        // .then(calibrate_at_source_zone())
-        .then(wait_for_qr())
+        .then(initialize())
+        .then(move_to_qr_and_find_qr())
+        .then(move_to_source_zone_from_qr())
+        .then(calibrate_at_source_zone())
+        .then(pick_up_all_materials_from_source_1()).then(RotateArm::idle())
+        .then(move_to_temporary_storage_zone())
+        .then(calibrate_at_temporary_storage_zone())
         .then(place_all_materials_on_ground_1())
-        .then(pick_up_all_materials_from_ground_1())
+        .then(pick_up_all_materials_from_ground_1()).then(reset_arm_state())
+        .then(move_to_final_processing_zone())
         .then(calibrate_at_final_processing_zone())
-        .then(place_all_materials_on_ground_1())
-        // .then(calibrate_at_source_zone())
+        .then(place_all_materials_on_ground_1()).then(reset_arm_state())
+        .then(move_to_source_zone_from_final_processing_zone())
+        .then(calibrate_at_source_zone())
+        .then(pick_up_all_materials_from_source_2()).then(RotateArm::idle())
+        .then(move_to_temporary_storage_zone())
+        .then(calibrate_at_temporary_storage_zone())
         .then(place_all_materials_on_ground_2())
-        .then(pick_up_all_materials_from_ground_2())
+        .then(pick_up_all_materials_from_ground_2()).then(reset_arm_state())
+        .then(move_to_final_processing_zone())
         .then(calibrate_at_final_processing_zone_stacked())
-        .then(place_all_materials_stacked())
-        .then(set_oled_display_text_stop())
+        .then(place_all_materials_stacked()).then(reset_arm_state())
+        .then(move_back_to_start())
 }

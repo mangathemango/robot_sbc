@@ -1,35 +1,38 @@
-use std::{f32::consts::FRAC_PI_2, time::Duration};
+use std::f32::consts::FRAC_PI_2;
 
-use crate::{ROBOT, control::{
+use crate::control::{
     actions::{
-        calibrate_placement::CalibratePlacement, calibrate_source::CalibrateSource, general::{OneShot, Sequence, WaitFor}
+        calibrate_placement::CalibratePlacement, calibrate_source::CalibrateSource, general::Sequence, rotate_arm::RotateArm, stop::StopMovement
     },
     landmark::Landmark,
     routines::navigation::set_current_landmark_position,
-}, math::Twist};
+};
 
 pub fn calibrate_at_source_zone() -> Sequence {
     Sequence::new("Calibrating at source zone")
+        .then(RotateArm::to_calibration())
         .then(CalibrateSource::new())
         .then(set_current_landmark_position(Landmark::SourceZone))
-        .then(WaitFor::new(Duration::from_millis(100)))
-        .then(OneShot::new(|| ROBOT.stm32_controller().set_twist(Twist::ZERO)))
+        .then(StopMovement::new())
 }
 
 pub fn calibrate_at_temporary_storage_zone() -> Sequence {
     Sequence::new("Calibrating at temporary storage zone")
+        .then(RotateArm::to_calibration())
         .then(CalibratePlacement::ground().while_keeping_rotation(0.0))
         .then(set_current_landmark_position(Landmark::TemporaryStorageZone))
 }
 
 pub fn calibrate_at_final_processing_zone() -> Sequence {
     Sequence::new("Calibrating at final processing zone (first round)")
+        .then(RotateArm::to_calibration())
         .then(CalibratePlacement::ground().while_keeping_rotation(-FRAC_PI_2))
         .then(set_current_landmark_position(Landmark::FinalProcessingZone))
 }
 
 pub fn calibrate_at_final_processing_zone_stacked() -> Sequence {
     Sequence::new("Calibrating at final processing zone (second round)")
+        .then(RotateArm::to_calibration())
         .then(CalibratePlacement::stack().while_keeping_rotation(-FRAC_PI_2))
         .then(set_current_landmark_position(Landmark::FinalProcessingZone))
 }

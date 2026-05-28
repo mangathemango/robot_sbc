@@ -27,7 +27,9 @@ impl RotateArm {
     }
 
     pub fn to_preset(target_position: ArmRotationPreset) -> Self {
-        Self::to_angle(target_position.to_angle())
+        let mut result = Self::to_angle(target_position.to_angle());
+        result.preset = Some(target_position);
+        result
     }
 
     pub fn to_storage(index: u8) -> Self {
@@ -130,12 +132,6 @@ impl ArmRotationPreset {
                 MaixcamCircleColor::Red => 36,
             },
             Self::Calibration => 63,
-        }
-    }
-
-    pub fn from_angle(angle: u8) -> Self {
-        match angle {
-            _ => Self::Idle,
         }
     }
 }

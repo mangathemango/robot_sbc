@@ -13,15 +13,6 @@ pub struct LiftArm {
 }
 
 impl LiftArm {
-    pub fn to_position(position: u16) -> Self {
-        Self {
-            target_position: position,
-            preset: None,
-            stable_time: Duration::from_millis(1000),
-            ..Default::default()
-        }
-    }
-
     pub fn to_preset(preset: ArmLiftPreset) -> Self {
         Self {
             target_position: preset.to_position(),

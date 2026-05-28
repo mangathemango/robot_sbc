@@ -7,7 +7,6 @@ use glam::Vec2;
 use crate::{
     ROBOT,
     control::{actions::Action, landmark::Landmark},
-    devices::maixcam::circle::MaixcamCircleColor,
     math::{PidController, Pose, Twist},
 };
 

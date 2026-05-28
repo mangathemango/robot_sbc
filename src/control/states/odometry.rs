@@ -1,7 +1,7 @@
 use glam::Vec2;
 
 use crate::ROBOT;
-use crate::control::landmark::{self, Landmark};
+use crate::control::landmark::Landmark;
 use crate::math::{MecanumVelocities, Pose, Twist, utils::wrap_angle};
 use std::time::Duration;
 

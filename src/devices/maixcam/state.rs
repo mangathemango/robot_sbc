@@ -61,8 +61,9 @@ impl Display for MaixcamState {
             f,
             "Connected: {}\nCircles: \n{}\ndt: {:?}\nError: {:?}",
             self.driver_is_connected,
-            self.circles.iter().fold("".to_string(), |acc, circle| (acc
-                + format!("{}\n", circle).as_str())),
+            self.circles.iter().fold("".to_string(), |acc, circle| 
+                acc + format!("{}\n", circle).as_str()
+            ),
             self.dt,
             self.error
         )

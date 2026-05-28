@@ -11,6 +11,7 @@ impl StopMovement {
 }
 
 impl Action for StopMovement {
+    #[allow(unused)]
     fn update(&mut self, dt: std::time::Duration) {
         ROBOT.stm32_controller().set_twist(Twist::ZERO);
     }

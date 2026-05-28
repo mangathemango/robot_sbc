@@ -1,26 +1,18 @@
-use std::time::{Duration, Instant};
-
 use crate::{
     ROBOT,
     control::{
-        actions::general::{OneShot, Sequence, WaitUntil},
+        actions::{
+            extend_arm::ExtendArm,
+            general::{OneShot, Sequence},
+            lift_arm::LiftArm,
+            rotate_arm::RotateArm,
+            rotate_claw::RotateClaw,
+            stop::StopMovement,
+        },
         landmark::Landmark,
         routines::navigation::set_current_landmark,
     },
 };
-
-pub fn setup() -> Sequence {
-    Sequence::new("Setting up")
-        .then(set_current_landmark(Landmark::Start))
-        .then(OneShot::new(|| ROBOT.qr_state_mut().reset()))
-}
-
-pub fn wait_for_qr() -> WaitUntil {
-    WaitUntil::new("Qr is scanned", Duration::from_millis(100), || {
-        (ROBOT.qr_state().color_queue_1.is_some() && ROBOT.qr_state().color_queue_2.is_some())
-            || !ROBOT.qr_state().driver_is_connected
-    })
-}
 
 pub fn set_oled_display_text_start() -> OneShot {
     OneShot::new(|| ROBOT.stm32_controller().set_display_text("Started!".into()))
@@ -43,4 +35,27 @@ pub fn set_oled_display_text_qr() -> OneShot {
 
 pub fn beep() -> OneShot {
     OneShot::new(|| ROBOT.stm32_controller().beep())
+}
+
+pub fn initialize() -> Sequence {
+    Sequence::new("Initializing...")
+        .then(OneShot::new(|| ROBOT.qr_state_mut().reset()))
+        .then(set_oled_display_text_start())
+        .then(set_current_landmark(Landmark::Start))
+        .then(StopMovement::new())
+        .then(ExtendArm::forward())
+        .then(LiftArm::up())
+        .then(RotateArm::idle())
+        .then(ExtendArm::to_calibration())
+        .then(RotateClaw::open())
+        .then(beep())
+}
+
+pub fn reset_arm_state() -> Sequence {
+    Sequence::new("Resetting...")
+        .then(StopMovement::new())
+        .then(LiftArm::up())
+        .then(RotateArm::idle().slow())
+        .then(ExtendArm::to_calibration())
+        .then(beep())
 }

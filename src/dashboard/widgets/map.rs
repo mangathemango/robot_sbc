@@ -2,7 +2,7 @@ use ratatui::{Frame, layout::Rect};
 
 use crate::ROBOT;
 use crate::control::landmark::LANDMARK_SCALE;
-use crate::dashboard::helpers::{format_radian, paragraph};
+use crate::dashboard::helpers::paragraph;
 use crate::math::Pose;
 
 pub fn draw_map(f: &mut Frame, area: Rect) {

@@ -55,7 +55,6 @@ pub enum ClawRotationPreset {
     Open,
     SoftOpen,
     Close,
-    Custom(u8),
 }
 
 impl ClawRotationPreset {
@@ -64,7 +63,6 @@ impl ClawRotationPreset {
             ClawRotationPreset::Open => 160,
             ClawRotationPreset::SoftOpen => 35,
             ClawRotationPreset::Close => 11,
-            ClawRotationPreset::Custom(angle) => *angle,
         }
     }
 }

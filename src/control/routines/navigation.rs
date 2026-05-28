@@ -1,22 +1,75 @@
+use std::f32::consts::PI;
+
+use glam::Vec2;
+
 use crate::ROBOT;
+use crate::control::actions::find_qr::FindQr;
 use crate::control::actions::general::{OneShot, Sequence};
 use crate::control::actions::r#move::Move;
-use crate::control::actions::rotate_arm::RotateArm;
 use crate::control::landmark::Landmark;
+use crate::control::routines::utils::set_oled_display_text_qr;
+use crate::math::Pose;
 
-pub fn move_to_qr() -> Sequence {
+pub fn move_to_qr_and_find_qr() -> Sequence {
     Sequence::new("Moving to Qr Zone")
-        .then(RotateArm::idle())
         .then(Move::start_from(Landmark::Start).to(Landmark::QrZone))
+        .then(FindQr::new())
+        .then(set_oled_display_text_qr())
+}
+
+pub fn move_to_source_zone_from_qr() -> Sequence {
+    Sequence::new("Moving to source zone")
+        .then(Move::start_from(Landmark::QrZone).to(Landmark::SourceZone))
+}
+
+pub fn move_to_temporary_storage_zone() -> Sequence {
+    Sequence::new("Moving to temporary storage zone").then(
+        Move::start_from(Landmark::SourceZone)
+            .to(Landmark::CentralRightCrossing)
+            .to(Landmark::TemporaryStorageZone)
+            .rotate_between(0.95, 1.0),
+    )
+}
+
+pub fn move_to_final_processing_zone() -> Sequence {
+    Sequence::new("Moving to final storage zone").then(
+        Move::start_from(Landmark::TemporaryStorageZone)
+            .to(Landmark::UpperLeftTurn)
+            .to(Landmark::FinalProcessingZone),
+    )
+}
+
+pub fn move_to_source_zone_from_final_processing_zone() -> Sequence {
+    Sequence::new("Moving to source zone").then(
+        Move::start_from(Landmark::FinalProcessingZone)
+            .to(Landmark::UpperRightTurn)
+            .to(Landmark::SourceZone),
+    )
+}
+
+pub fn move_back_to_start() -> Sequence {
+    Sequence::new("Moving back to start zone").then(
+        Move::start_from(Landmark::FinalProcessingZone)
+            .to(Landmark::UpperRightTurn)
+            .to(Landmark::Custom(Pose {
+                position: Vec2::new(0.05, 0.02),
+                rotation: PI,
+            }))
+            .to(Landmark::Custom(Pose {
+                position: Vec2::new(-0.01, 0.0),
+                rotation: PI,
+            })),
+    )
 }
 
 pub fn set_current_landmark(landmark: Landmark) -> OneShot {
     OneShot::new(move || {
         ROBOT.odometry_state_mut().set_current_landmark(landmark);
-        ROBOT.odometry_state_mut().set_current_rotation(landmark.pose());
+        ROBOT
+            .odometry_state_mut()
+            .set_current_rotation(landmark.pose());
     })
 }
-
 
 pub fn set_current_landmark_position(landmark: Landmark) -> OneShot {
     OneShot::new(move || {

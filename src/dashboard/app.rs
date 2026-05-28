@@ -1,5 +1,8 @@
 use std::{
-    io, sync::atomic::Ordering, thread, time::{Duration, Instant}
+    io,
+    sync::atomic::Ordering,
+    thread,
+    time::{Duration, Instant},
 };
 
 use crossterm::{
@@ -10,7 +13,20 @@ use crossterm::{
 
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{ROBOT, control::{actions::{extend_arm::ArmExtendPreset, lift_arm::ArmLiftPreset, rotate_arm::{ArmRotationPreset, RotateArm}, rotate_claw::{ClawRotationPreset, RotateClaw}, stop::StopMovement}, routines::{test::reset, utils::beep}}, dashboard::layout::ui, devices::stm32::command::Stm32Command::Beep};
+use crate::{
+    ROBOT,
+    control::{
+        actions::{
+            extend_arm::ArmExtendPreset,
+            lift_arm::ArmLiftPreset,
+            rotate_arm::ArmRotationPreset,
+            rotate_claw::ClawRotationPreset,
+            stop::StopMovement,
+        },
+        routines::utils::{beep, initialize},
+    },
+    dashboard::layout::ui,
+};
 
 pub fn start() {
     thread::spawn(|| {
@@ -34,7 +50,6 @@ fn run() -> Result<(), io::Error> {
     let mut last_tick = Instant::now();
 
     loop {
-
         // exit key (optional)
         if event::poll(Duration::from_millis(10))? {
             if let Event::Key(key) = event::read()? {
@@ -42,8 +57,11 @@ fn run() -> Result<(), io::Error> {
                     KeyCode::Char('q') => {
                         break;
                     }
-                    KeyCode::Char('k')  =>{
-                    ROBOT.stm32_state().start_flag.store(true, Ordering::Relaxed);
+                    KeyCode::Char('k') => {
+                        ROBOT
+                            .stm32_state()
+                            .start_flag
+                            .store(true, Ordering::Relaxed);
                     }
                     KeyCode::Char('b') => {
                         ROBOT.action_queue_mut().abort();
@@ -53,44 +71,60 @@ fn run() -> Result<(), io::Error> {
 
                     KeyCode::Char('r') => {
                         ROBOT.action_queue_mut().abort();
-                        ROBOT.action_queue_mut().enqueue(reset());
+                        ROBOT.action_queue_mut().enqueue(initialize());
                     }
                     KeyCode::Char('z') => {
                         ROBOT.stm32_controller().set_claw_servo(11);
                     }
                     KeyCode::Char('x') => {
-                        ROBOT.stm32_controller().set_claw_servo(ClawRotationPreset::Open.to_angle());
+                        ROBOT
+                            .stm32_controller()
+                            .set_claw_servo(ClawRotationPreset::Open.to_angle());
                     }
                     KeyCode::Char('c') => {
-                        ROBOT.stm32_controller().set_yaw_servo(ArmRotationPreset::Idle.to_angle());
+                        ROBOT
+                            .stm32_controller()
+                            .set_yaw_servo(ArmRotationPreset::Idle.to_angle());
                     }
                     KeyCode::Char('v') => {
-                        ROBOT.stm32_controller().set_yaw_servo(ArmRotationPreset::Calibration.to_angle());
+                        ROBOT
+                            .stm32_controller()
+                            .set_yaw_servo(ArmRotationPreset::Calibration.to_angle());
                     }
                     KeyCode::Char('a') => {
-                        ROBOT.stm32_controller().set_horizontal_arm_position(ArmExtendPreset::Calibration.to_position());
+                        ROBOT.stm32_controller().set_horizontal_arm_position(
+                            ArmExtendPreset::Calibration.to_position(),
+                        );
                     }
                     KeyCode::Char('s') => {
-                        ROBOT.stm32_controller().set_horizontal_arm_position(ArmExtendPreset::Forward.to_position());
+                        ROBOT
+                            .stm32_controller()
+                            .set_horizontal_arm_position(ArmExtendPreset::Forward.to_position());
                     }
                     KeyCode::Char('d') => {
-                        ROBOT.stm32_controller().set_vertical_arm_position(ArmLiftPreset::Up.to_position());
+                        ROBOT
+                            .stm32_controller()
+                            .set_vertical_arm_position(ArmLiftPreset::Up.to_position());
                     }
                     KeyCode::Char('f') => {
-                        ROBOT.stm32_controller().set_vertical_arm_position(ArmLiftPreset::Source.to_position());
+                        ROBOT
+                            .stm32_controller()
+                            .set_vertical_arm_position(ArmLiftPreset::Source.to_position());
                     }
-                    _ => ()
+                    _ => (),
                 };
                 if key.code == KeyCode::Char('q') {
                     break;
                 }
                 if key.code == KeyCode::Char('k') {
-                    ROBOT.stm32_state().start_flag.store(true, Ordering::Relaxed);
+                    ROBOT
+                        .stm32_state()
+                        .start_flag
+                        .store(true, Ordering::Relaxed);
                 }
                 if key.code == KeyCode::Char('b') {
                     ROBOT.action_queue_mut().enqueue(beep());
                 }
-
             }
         }
 

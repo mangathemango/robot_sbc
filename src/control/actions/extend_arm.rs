@@ -1,7 +1,5 @@
 use std::{fmt::Display, time::Duration};
 
-use rand::seq::index;
-
 use crate::{ROBOT, control::actions::Action, devices::maixcam::circle::MaixcamCircleColor};
 
 pub type RetractArm = ExtendArm;
@@ -89,7 +87,7 @@ impl Action for ExtendArm {
 
 impl Display for ExtendArm {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        writeln!(f, "Extending Arm to {:?}", self.target_position)
+        writeln!(f, "Extending Arm to {:?}, ({})", self.preset, self.target_position)
     }
 }
 

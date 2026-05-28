@@ -53,12 +53,13 @@ pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Seque
 
 pub fn place_material_into_storage(index: u8) -> Sequence {
     Sequence::new(format!("Placing material into storage {}", index).as_str())
-        .then(LiftArm::up())
+        .then(LiftArm::to_storage_placing())
         .then(ExtendArm::to_storage_placing_spin(index))
         .then(RotateArm::to_storage(index).slow())
         .then(ExtendArm::to_storage_placing_drop(index))
         .then(WaitFor::new(Duration::from_millis(250)))
         .then(RotateClaw::open())
+        .then(LiftArm::up())
 }
 
 
