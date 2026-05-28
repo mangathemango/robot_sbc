@@ -111,13 +111,13 @@ impl ArmExtendPreset {
             Self::StoragePlacingSpin(index) => match *index {
                 0 => 4350,
                 1 => 2900,
-                2 => 1850,
+                2 => 1700,
                 _ => 0,
             },
             Self::StoragePlacingDrop(index) => match *index {
                 0 => 4350,
                 1 => 3500,
-                2 => 1700,
+                2 => 1850,
                 _ => 0,
             },
             Self::StorageGrabbing(index) => match *index {
