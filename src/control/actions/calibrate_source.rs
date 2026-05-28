@@ -101,7 +101,7 @@ impl Action for CalibrateSource {
                     };
 
                     let target_state = Pose {
-                        position: Vec2::new(0.48, 0.75),
+                        position: Vec2::new(0.50, 0.71),
                         rotation: self.initial_rotation,
                     };
 
