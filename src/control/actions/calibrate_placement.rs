@@ -21,7 +21,7 @@ pub struct CalibratePlacement {
 impl CalibratePlacement {
     pub fn from_mode(mode: CalibrateMode) -> Self {
         Self {
-            linear_pid: PidController::new(0.004, 0.0001, 0.0, 0.02, 1.0),
+            linear_pid: PidController::new(0.006, 0.0001, 0.0, 0.02, 1.0),
             angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
             mode,
             ..Default::default()
@@ -113,7 +113,6 @@ impl Action for CalibratePlacement {
 
     fn stop(&mut self) {
         ROBOT.stm32_controller().set_twist(Twist::ZERO);
-        ROBOT.odometry_state_mut().set_current_rotation(self.initial_rotation);
     }
 
     fn is_finished(&self) -> bool {
