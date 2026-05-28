@@ -20,7 +20,7 @@ pub fn spawn_action_executor_thread() {
             let mut action_queue = ROBOT.action_queue_mut();
             if ROBOT.stm32_state().key1_is_pressed() {
                 if action_queue.is_finished() {
-                    action_queue.enqueue(test_sequence());
+                    action_queue.enqueue(main_sequence());
                 } else {
                     action_queue.abort();
                     action_queue.enqueue(set_oled_display_text_stop());
