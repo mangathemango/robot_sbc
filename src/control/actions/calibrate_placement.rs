@@ -146,8 +146,8 @@ pub enum CalibrateMode {
 impl CalibrateMode {
     pub fn target_circle_position(&self) -> Vec2 {
         match self {
-            CalibrateMode::Ground => Vec2::new(0.50, 0.50),
-            CalibrateMode::Stack => Vec2::new(0.50, 0.50),
+            CalibrateMode::Ground => Vec2::new(0.50, 0.61),
+            CalibrateMode::Stack => Vec2::new(0.50, 0.61),
         }
     }
 }
