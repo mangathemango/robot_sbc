@@ -74,7 +74,7 @@ fn run() -> Result<(), io::Error> {
                         ROBOT.action_queue_mut().enqueue(initialize());
                     }
                     KeyCode::Char('z') => {
-                        ROBOT.stm32_controller().set_claw_servo(21);
+                        ROBOT.stm32_controller().set_claw_servo(22);
                     }
                     KeyCode::Char('x') => {
                         ROBOT
