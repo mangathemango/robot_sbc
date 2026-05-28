@@ -127,7 +127,7 @@ impl ArmRotationPreset {
                 _ => 180
             },
             Self::Placement(color) => match color {
-                MaixcamCircleColor::Blue => 90,
+                MaixcamCircleColor::Blue => 91,
                 MaixcamCircleColor::Green => 63,
                 MaixcamCircleColor::Red => 36,
             },

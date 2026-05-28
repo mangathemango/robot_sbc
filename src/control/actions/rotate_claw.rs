@@ -35,7 +35,9 @@ impl Action for RotateClaw {
     }
 
     fn update(&mut self, dt: Duration) {
-        self.elapsed_time += dt
+        let stm32_controller = ROBOT.stm32_controller();
+        stm32_controller.set_claw_servo(self.target_angle);
+        self.elapsed_time += dt;
     }
 
     fn is_finished(&self) -> bool {
