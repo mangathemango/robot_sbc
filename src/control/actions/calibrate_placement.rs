@@ -57,10 +57,10 @@ impl Action for CalibratePlacement {
             MaixcamCircleColor::Red,
         ]);
 
-        let angle_cirlce = maixcam_state.find_priority_ring(&[
-            MaixcamCircleColor::Red,
-            MaixcamCircleColor::Blue,
-        ]);
+        // let angle_cirlce = maixcam_state.find_priority_ring(&[
+        //     MaixcamCircleColor::Red,
+        //     MaixcamCircleColor::Blue,
+        // ]);
 
         if let Some(circle) = self.chosen_circle {
             let circle_position = match circle.color {
@@ -82,17 +82,17 @@ impl Action for CalibratePlacement {
 
             let linear_error;
             let angular_error;
-            if let Some(angle_circle) = angle_cirlce {
-                (linear_error, _) = current_state.difference(target_state).to_components();
-                angular_error = match angle_circle.color {
-                    MaixcamCircleColor::Red => self.mode.target_circle_position() - angle_circle.position,
-                    MaixcamCircleColor::Blue => angle_circle.position - self.mode.target_circle_position(), 
-                    MaixcamCircleColor::Green => Vec2::ZERO,
-                }.y
-            } else {
+            // if let Some(angle_circle) = angle_cirlce {
+            //     (linear_error, _) = current_state.difference(target_state).to_components();
+            //     angular_error = match angle_circle.color {
+            //         MaixcamCircleColor::Red => self.mode.target_circle_position() - angle_circle.position,
+            //         MaixcamCircleColor::Blue => angle_circle.position - self.mode.target_circle_position(), 
+            //         MaixcamCircleColor::Green => Vec2::ZERO,
+            //     }.y
+            // } else {
 
-                (linear_error, angular_error) = current_state.difference(target_state).to_components();
-            }
+            (linear_error, angular_error) = current_state.difference(target_state).to_components();
+            // }
 
             let linear_direction = linear_error.normalize_or_zero();
             let linear_correction_speed = self.linear_pid

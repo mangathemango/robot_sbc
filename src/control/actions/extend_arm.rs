@@ -116,7 +116,7 @@ impl ArmExtendPreset {
             },
             Self::StoragePlacingDrop(index) => match *index {
                 0 => 4350,
-                1 => 3500,
+                1 => 3550,
                 2 => 1850,
                 _ => 0,
             },
