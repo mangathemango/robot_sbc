@@ -23,9 +23,9 @@ impl Default for Move {
         Self {
             route: Route::new(),
             pure_pursuit: PurePursuitController::new(0.005),
-            linear_pid: PidController::new(1.0, 0.0, 0.2, 0.001, 0.0),
+            linear_pid: PidController::new(1.0, 0.0, 0.2, 0.002, 0.0),
             angular_pid: PidController::new(-0.006, -0.0005, -0.0005, 0.1, 1.0),
-            settle_time: Duration::from_millis(1000),
+            settle_time: Duration::from_millis(300),
             max_speed: 0.012,
         }
     }
@@ -124,9 +124,6 @@ impl Move {
 
 impl Action for Move {
     fn start(&mut self) {
-        ROBOT
-            .odometry_state_mut()
-            .set_current_pose(*self.route.first().unwrap());
         self.route
             .sample(self.pure_pursuit.lookahead_distance / 5.0);
     }
