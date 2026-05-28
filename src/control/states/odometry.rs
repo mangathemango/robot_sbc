@@ -62,9 +62,9 @@ impl OdometryState {
         self.current_pose.rotation = wrap_angle(gyro_state.yaw - self.gyro_offset);
     }
 
-    pub fn set_current_rotation(&mut self, pose: Pose) {
+    pub fn set_current_rotation(&mut self, rotation: f32) {
         let gyro_state = ROBOT.gyro_state();
-        self.gyro_offset = wrap_angle(gyro_state.yaw - pose.rotation);
+        self.gyro_offset = wrap_angle(gyro_state.yaw - rotation);
     }
 
 

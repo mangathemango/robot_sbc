@@ -67,7 +67,7 @@ pub fn set_current_landmark(landmark: Landmark) -> OneShot {
         ROBOT.odometry_state_mut().set_current_landmark(landmark);
         ROBOT
             .odometry_state_mut()
-            .set_current_rotation(landmark.pose());
+            .set_current_rotation(landmark.pose().rotation);
     })
 }
 

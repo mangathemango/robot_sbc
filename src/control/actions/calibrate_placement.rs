@@ -57,6 +57,11 @@ impl Action for CalibratePlacement {
             MaixcamCircleColor::Red,
         ]);
 
+        let angle_cirlce = maixcam_state.find_priority_ring(&[
+            MaixcamCircleColor::Red,
+            MaixcamCircleColor::Blue,
+        ]);
+
         if let Some(circle) = self.chosen_circle {
             let circle_position = match circle.color {
                 MaixcamCircleColor::Blue => circle.position + Vec2::new(0.5, 0.0),
@@ -75,8 +80,19 @@ impl Action for CalibratePlacement {
                 rotation: self.initial_rotation,
             };
 
-            let (linear_error, angular_error) =
-                current_state.difference(target_state).to_components();
+            let linear_error;
+            let angular_error;
+            if let Some(angle_circle) = angle_cirlce {
+                (linear_error, _) = current_state.difference(target_state).to_components();
+                angular_error = match angle_circle.color {
+                    MaixcamCircleColor::Red => self.mode.target_circle_position() - angle_circle.position,
+                    MaixcamCircleColor::Blue => angle_circle.position - self.mode.target_circle_position(), 
+                    MaixcamCircleColor::Green => Vec2::ZERO,
+                }.y
+            } else {
+
+                (linear_error, angular_error) = current_state.difference(target_state).to_components();
+            }
 
             let linear_direction = linear_error.normalize_or_zero();
             let linear_correction_speed = self.linear_pid
@@ -97,6 +113,7 @@ impl Action for CalibratePlacement {
 
     fn stop(&mut self) {
         ROBOT.stm32_controller().set_twist(Twist::ZERO);
+        ROBOT.odometry_state_mut().set_current_rotation(self.initial_rotation);
     }
 
     fn is_finished(&self) -> bool {
