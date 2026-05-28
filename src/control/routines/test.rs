@@ -2,11 +2,11 @@ use std::time::Duration;
 
 use crate::{
     ROBOT,
-    control::
+    control::{
         actions::{
             extend_arm::ExtendArm,
             general::{OneShot, Sequence, WaitFor},
-        }
+        }, routines::material_handling::place_material_into_storage}
     ,
 };
 
@@ -14,6 +14,7 @@ use crate::{
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
     // .then(place_material_ground(MaixcamCircleColor::Green))
+        .then(place_material_into_storage(0))
 }
 
 #[allow(unused)]
