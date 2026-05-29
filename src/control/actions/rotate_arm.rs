@@ -122,7 +122,7 @@ impl ArmRotationPreset {
             Self::Idle => 180,
             Self::Storage(index) => match index {
                 0 => 129,
-                1 => 151,
+                1 => 152,
                 2 => 163,
                 _ => 180
             },
