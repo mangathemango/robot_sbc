@@ -65,7 +65,7 @@ pub fn move_back_to_start() -> Sequence {
             .to(Landmark::Custom(Pose {
                 position: Vec2::new(-0.04, -0.01),
                 rotation: PI,
-            })),
+            })).angular_pid(-0.01, -0.0005, -0.0005, 0.02, 1.0),
     )
 }
 
