@@ -43,7 +43,7 @@ pub fn move_to_source_zone_from_final_processing_zone() -> Sequence {
     Sequence::new("Moving to source zone").then(
         Move::start_from(Landmark::FinalProcessingZone)
             .to(Landmark::UpperRightTurn)
-            .to(Landmark::SourceZone),
+            .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.70 }))),
     )
 }
 
