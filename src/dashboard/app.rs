@@ -104,7 +104,7 @@ fn run() -> Result<(), io::Error> {
                     KeyCode::Char('d') => {
                         ROBOT
                             .stm32_controller()
-                            .set_vertical_arm_position(ArmLiftPreset::Up.to_position());
+                            .set_horizontal_arm_position(ArmExtendPreset::Back.to_position());
                     }
                     KeyCode::Char('f') => {
                         ROBOT
