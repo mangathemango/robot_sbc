@@ -155,6 +155,12 @@ impl Action for Move {
             .linear_pid
             .update(goal_linear_error.length(), dt)
             .clamp(0.0, self.max_speed);
+
+            
+        if self.linear_pid.is_settled_for(self.settle_time) {
+            self.state = MoveState::Rotating;
+        }
+
         // Final linear velociy vector
         let linear_output = 
         match self.state {
@@ -167,10 +173,6 @@ impl Action for Move {
             MoveState::Translating => self.angular_pid.update(initial_angular_error, dt),
             MoveState::Rotating => self.angular_pid.update(pursuit_angular_error, dt)
         };
-
-        if self.linear_pid.is_settled_for(self.settle_time) {
-            self.state = MoveState::Rotating
-        }
 
         // Set velocity to the robot
         let target_twist = Twist::new(linear_output, angular_output);
