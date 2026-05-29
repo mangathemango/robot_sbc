@@ -14,7 +14,7 @@ impl Display for MaixcamCircle {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "{:?} circle at {:.2} moving at speed {:.2}",
+            "{:?} circle at {:.5} moving at speed {:.3}",
             self.color, self.position, self.speed
         )
     }

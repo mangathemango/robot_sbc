@@ -48,7 +48,7 @@ pub fn move_to_source_zone_from_final_processing_zone() -> Sequence {
             .to(Landmark::UpperRightTurn)
     ).then(
         Move::start_from(Landmark::UpperRightTurn)
-            .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.60 })))
+            .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.67 })))
     )
 }
 
@@ -63,7 +63,7 @@ pub fn move_back_to_start() -> Sequence {
                 rotation: PI,
             }))
             .to(Landmark::Custom(Pose {
-                position: Vec2::new(-0.04, -0.04),
+                position: Vec2::new(-0.04, -0.01),
                 rotation: PI,
             })),
     )
