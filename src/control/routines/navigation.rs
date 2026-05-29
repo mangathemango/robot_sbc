@@ -36,7 +36,9 @@ pub fn move_to_final_processing_zone() -> Sequence {
     Sequence::new("Moving to final storage zone").then(
         Move::start_from(Landmark::TemporaryStorageZone)
             .to(Landmark::UpperLeftTurn)
-            .to(Landmark::FinalProcessingZone),
+    ).then(
+        Move::start_from(Landmark::UpperLeftTurn)
+            .to(Landmark::FinalProcessingZone)
     )
 }
 
@@ -44,7 +46,9 @@ pub fn move_to_source_zone_from_final_processing_zone() -> Sequence {
     Sequence::new("Moving to source zone").then(
         Move::start_from(Landmark::FinalProcessingZone)
             .to(Landmark::UpperRightTurn)
-            .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.60 }))),
+    ).then(
+        Move::start_from(Landmark::UpperRightTurn)
+            .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.60 })))
     )
 }
 
@@ -52,12 +56,14 @@ pub fn move_back_to_start() -> Sequence {
     Sequence::new("Moving back to start zone").then(
         Move::start_from(Landmark::FinalProcessingZone)
             .to(Landmark::UpperRightTurn)
+    ).then(
+        Move::start_from(Landmark::UpperRightTurn)
             .to(Landmark::Custom(Pose {
                 position: Vec2::new(0.05, 0.02),
                 rotation: PI,
             }))
             .to(Landmark::Custom(Pose {
-                position: Vec2::new(-0.04, 0.0),
+                position: Vec2::new(-0.04, -0.04),
                 rotation: PI,
             })),
     )

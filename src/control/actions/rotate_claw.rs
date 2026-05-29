@@ -41,7 +41,7 @@ impl Action for RotateClaw {
     }
 
     fn is_finished(&self) -> bool {
-        self.elapsed_time > Duration::from_millis(200)
+        self.elapsed_time > Duration::from_millis(400)
     }
 }
 

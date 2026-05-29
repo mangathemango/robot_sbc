@@ -23,7 +23,7 @@ impl Default for Move {
         Self {
             route: Route::new(),
             pure_pursuit: PurePursuitController::new(0.005),
-            linear_pid: PidController::new(1.5, 0.0, 0.3, 0.003, 0.0),
+            linear_pid: PidController::new(1.5, 0.0, 0.3, 0.001, 0.0),
             angular_pid: PidController::new(-0.01, -0.0005, -0.0005, 0.05, 1.0),
             settle_time: Duration::from_millis(300),
             max_speed: 0.012,
