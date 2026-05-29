@@ -56,7 +56,7 @@ pub fn move_back_to_start() -> Sequence {
                 rotation: PI,
             }))
             .to(Landmark::Custom(Pose {
-                position: Vec2::new(-0.01, 0.0),
+                position: Vec2::new(-0.04, 0.0),
                 rotation: PI,
             })),
     )
