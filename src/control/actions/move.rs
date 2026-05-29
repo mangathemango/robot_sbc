@@ -140,7 +140,7 @@ impl Action for Move {
 
         // Calculate linear + angular errors
         let (_, initial_angular_error) =
-            current_pose.difference(pursuit_pose).to_components();
+            current_pose.difference(initial_pose).to_components();
         let (pursuit_linear_error, pursuit_angular_error) =
             current_pose.difference(pursuit_pose).to_components();
         let (goal_linear_error, _) = current_pose.difference(goal_pose).to_components();
