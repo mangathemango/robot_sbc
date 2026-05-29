@@ -99,7 +99,7 @@ impl ArmLiftPreset {
                     MaixcamCircleColor::Red => 36400
                 }
             },
-            ArmLiftPreset::Source => 15000,
+            ArmLiftPreset::Source => 10000,
             ArmLiftPreset::Stack => 17000,
         }
     }
