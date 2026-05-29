@@ -162,11 +162,7 @@ impl Action for Move {
         }
 
         // Final linear velociy vector
-        let linear_output = 
-        match self.state {
-            MoveState::Translating => linear_output_direction * linear_output_speed,
-            MoveState::Rotating => Vec2::ZERO
-        };
+        let linear_output = linear_output_direction * linear_output_speed;
 
         // Get angular velocity (omega) using PID
         let angular_output = match self.state {
