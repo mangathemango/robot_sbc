@@ -53,7 +53,7 @@ impl Action for LiftArm {
         if self
             .target_position
             .abs_diff(ROBOT.stm32_state().vertical_arm_position)
-            < 100
+            < 500
         {
             self.timer += dt;
         }
