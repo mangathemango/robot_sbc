@@ -13,7 +13,7 @@ pub fn spawn_action_executor_thread() {
         loop {
             let now = Instant::now();
             let dt = now - last_tick;
-            if dt < Duration::from_millis(50) {
+            if dt < Duration::from_millis(20) {
                 std::thread::sleep(Duration::from_millis(1));
                 continue;
             }
