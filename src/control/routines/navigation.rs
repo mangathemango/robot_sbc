@@ -25,6 +25,7 @@ pub fn move_to_source_zone_from_qr() -> Sequence {
 pub fn move_to_temporary_storage_zone() -> Sequence {
     Sequence::new("Moving to temporary storage zone").then(
         Move::start_from(Landmark::SourceZone)
+            .to(Landmark::CentralRightCrossing)
     ).then(
         Move::start_from(Landmark::CentralRightCrossing)
             .to(Landmark::TemporaryStorageZone).rotate_between(0.99, 1.0)
