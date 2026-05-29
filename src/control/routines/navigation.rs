@@ -1,10 +1,11 @@
 use std::f32::consts::PI;
+use std::time::Duration;
 
 use glam::Vec2;
 
 use crate::ROBOT;
 use crate::control::actions::find_qr::FindQr;
-use crate::control::actions::general::{OneShot, Sequence};
+use crate::control::actions::general::{OneShot, Sequence, WaitFor};
 use crate::control::actions::r#move::Move;
 use crate::control::landmark::Landmark;
 use crate::control::routines::utils::set_oled_display_text_qr;
@@ -26,7 +27,9 @@ pub fn move_to_temporary_storage_zone() -> Sequence {
     Sequence::new("Moving to temporary storage zone").then(
         Move::start_from(Landmark::SourceZone)
             .to(Landmark::CentralRightCrossing)
-    ).then(
+    )
+    .then(WaitFor::new(Duration::from_millis(500)))
+    .then(
         Move::start_from(Landmark::CentralRightCrossing)
             .to(Landmark::TemporaryStorageZone).rotate_between(0.95, 1.0)
     )
@@ -36,7 +39,9 @@ pub fn move_to_final_processing_zone() -> Sequence {
     Sequence::new("Moving to final storage zone").then(
         Move::start_from(Landmark::TemporaryStorageZone)
             .to(Landmark::UpperLeftTurn)
-    ).then(
+    )
+    .then(WaitFor::new(Duration::from_millis(500)))
+    .then(
         Move::start_from(Landmark::UpperLeftTurn)
             .to(Landmark::FinalProcessingZone)
     )
@@ -46,7 +51,9 @@ pub fn move_to_source_zone_from_final_processing_zone() -> Sequence {
     Sequence::new("Moving to source zone").then(
         Move::start_from(Landmark::FinalProcessingZone)
             .to(Landmark::UpperRightTurn)
-    ).then(
+    )
+    .then(WaitFor::new(Duration::from_millis(500)))
+    .then(
         Move::start_from(Landmark::UpperRightTurn)
             .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.67 })))
     )
@@ -56,14 +63,16 @@ pub fn move_back_to_start() -> Sequence {
     Sequence::new("Moving back to start zone").then(
         Move::start_from(Landmark::FinalProcessingZone)
             .to(Landmark::UpperRightTurn)
-    ).then(
+    )
+    .then(WaitFor::new(Duration::from_millis(500)))
+    .then(
         Move::start_from(Landmark::UpperRightTurn)
             .to(Landmark::Custom(Pose {
-                position: Vec2::new(0.05, 0.02),
+                position: Vec2::new(0.05, 0.04),
                 rotation: PI,
             }))
             .to(Landmark::Custom(Pose {
-                position: Vec2::new(-0.04, -0.01),
+                position: Vec2::new(-0.04, -0.0),
                 rotation: PI,
             })).angular_pid(-0.01, -0.0005, -0.0005, 0.02, 1.0),
     )
