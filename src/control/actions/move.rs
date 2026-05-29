@@ -15,6 +15,7 @@ pub struct Move {
     linear_pid: PidController,
     angular_pid: PidController,
     settle_time: Duration,
+    state: MoveState,
     max_speed: f32,
 }
 
@@ -24,8 +25,9 @@ impl Default for Move {
             route: Route::new(),
             pure_pursuit: PurePursuitController::new(0.005),
             linear_pid: PidController::new(1.5, 0.0, 0.3, 0.001, 0.0),
-            angular_pid: PidController::new(-0.01, -0.0005, -0.0005, 0.05, 1.0),
+            angular_pid: PidController::new(-0.005, -0.0005, -0.0005, 0.05, 1.0),
             settle_time: Duration::from_millis(300),
+            state: MoveState::Translating,
             max_speed: 0.012,
         }
     }
@@ -130,12 +132,15 @@ impl Action for Move {
 
     fn update(&mut self, dt: Duration) {
         let current_pose = ROBOT.odometry_state().current_pose;
+        let initial_pose = *self.route.first().unwrap();
         let goal_pose = *self.route.last().unwrap();
 
         // Get next pursuit pose using Pure Pursuit algorithm
         let pursuit_pose = self.pure_pursuit.update(current_pose, &self.route);
 
         // Calculate linear + angular errors
+        let (_, initial_angular_error) =
+            current_pose.difference(pursuit_pose).to_components();
         let (pursuit_linear_error, pursuit_angular_error) =
             current_pose.difference(pursuit_pose).to_components();
         let (goal_linear_error, _) = current_pose.difference(goal_pose).to_components();
@@ -151,10 +156,21 @@ impl Action for Move {
             .update(goal_linear_error.length(), dt)
             .clamp(0.0, self.max_speed);
         // Final linear velociy vector
-        let linear_output = linear_output_direction * linear_output_speed;
+        let linear_output = 
+        match self.state {
+            MoveState::Translating => linear_output_direction * linear_output_speed,
+            MoveState::Rotating => Vec2::ZERO
+        };
 
         // Get angular velocity (omega) using PID
-        let angular_output = self.angular_pid.update(pursuit_angular_error, dt);
+        let angular_output = match self.state {
+            MoveState::Translating => self.angular_pid.update(initial_angular_error, dt),
+            MoveState::Rotating => self.angular_pid.update(pursuit_angular_error, dt)
+        };
+
+        if self.linear_pid.is_settled_for(self.settle_time) {
+            self.state = MoveState::Rotating
+        }
 
         // Set velocity to the robot
         let target_twist = Twist::new(linear_output, angular_output);
@@ -192,4 +208,10 @@ impl Display for Move {
             self.settle_time.as_millis()
         )
     }
+}
+
+#[derive(Debug, Clone, Copy)]
+enum MoveState {
+    Translating,
+    Rotating
 }
