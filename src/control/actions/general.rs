@@ -1,7 +1,7 @@
 use crate::control::actions::Action;
-use std::{fmt::Display, time::Duration};
 use core::fmt;
 use std::collections::VecDeque;
+use std::{fmt::Display, time::Duration};
 
 #[derive(Default)]
 pub struct Sequence {
@@ -53,9 +53,7 @@ impl Sequence {
 }
 
 impl Action for Sequence {
-    fn start(&mut self) {
-
-    }
+    fn start(&mut self) {}
 
     fn update(&mut self, dt: Duration) {
         match &mut self.current_action {
@@ -74,7 +72,6 @@ impl Action for Sequence {
                 }
             }
         }
-
     }
 
     fn is_finished(&self) -> bool {
@@ -90,35 +87,31 @@ impl Action for Sequence {
 }
 
 impl Display for Sequence {
-   fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: \n{}", 
-            self.name, self.current_action_string())
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: \n{}", self.name, self.current_action_string())
     }
 }
 
-pub struct RuntimeSequence
-{
+pub struct RuntimeSequence {
     generator: Box<dyn Fn() -> Sequence + Send + Sync>,
     generated: Sequence,
 }
 
-impl RuntimeSequence
-{   
-    pub fn new<F>(f: F) -> Self 
-    where 
-        F: Fn() -> Sequence + Send + Sync + 'static
+impl RuntimeSequence {
+    pub fn new<F>(f: F) -> Self
+    where
+        F: Fn() -> Sequence + Send + Sync + 'static,
     {
         Self {
             generator: Box::new(f),
-            generated: Sequence::new("Unknown generated function")
+            generated: Sequence::new("Unknown generated function"),
         }
     }
 }
 
-impl Action for RuntimeSequence
-{
+impl Action for RuntimeSequence {
     fn start(&mut self) {
-        self.generated = (self.generator)()    
+        self.generated = (self.generator)()
     }
 
     fn update(&mut self, dt: Duration) {
@@ -134,8 +127,7 @@ impl Action for RuntimeSequence
     }
 }
 
-impl Display for RuntimeSequence
-{
+impl Display for RuntimeSequence {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "(Runtime Generated) {}", self.generated)
     }
@@ -143,7 +135,7 @@ impl Display for RuntimeSequence
 
 pub struct OneShot {
     f: Box<dyn FnMut() + Send + Sync>,
-    elapsed: Duration
+    elapsed: Duration,
 }
 
 impl OneShot {
@@ -151,7 +143,10 @@ impl OneShot {
     where
         F: FnMut() + 'static + Send + Sync,
     {
-        Self { f: Box::new(f) , elapsed: Duration::ZERO}
+        Self {
+            f: Box::new(f),
+            elapsed: Duration::ZERO,
+        }
     }
 }
 
@@ -161,7 +156,7 @@ impl Action for OneShot {
     }
 
     fn update(&mut self, dt: Duration) {
-        self.elapsed += dt    
+        self.elapsed += dt
     }
 
     fn is_finished(&self) -> bool {
@@ -214,7 +209,7 @@ pub struct WaitUntil {
     condition: Box<dyn Fn() -> bool + Send + Sync>,
     name: String,
     true_time: Duration,
-    timer: Duration
+    timer: Duration,
 }
 
 impl WaitUntil {
@@ -226,7 +221,7 @@ impl WaitUntil {
             name: condition_name.into(),
             true_time,
             condition: Box::new(condition),
-            timer: Duration::ZERO
+            timer: Duration::ZERO,
         }
     }
 }
@@ -246,7 +241,75 @@ impl Action for WaitUntil {
 
 impl Display for WaitUntil {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        writeln!(f, "Waiting until {}...\n{:.3?} / {:.3?}", self.name, self.timer, self.true_time)
+        writeln!(
+            f,
+            "Waiting until {}...\n{:.3?} / {:.3?}",
+            self.name, self.timer, self.true_time
+        )
     }
 }
 
+#[derive(Default)]
+pub struct ParallelSequence {
+    actions: Vec<Box<dyn Action>>,
+    name: String
+}
+
+impl ParallelSequence {
+    pub fn new<A>(name: &str) -> Self
+    where
+        A: Action + 'static,
+    {
+        Self {
+            actions: Vec::new(),
+            name: name.to_string()
+        }
+    }
+    
+    pub fn push<A>(&mut self, action: A)
+    where
+        A: Action + 'static,
+    {
+        self.actions.push(Box::new(action));
+    }
+}
+
+impl Action for ParallelSequence {
+    fn start(&mut self) {
+        self.actions.iter_mut().for_each(|action|
+            action.start()
+        );  
+    }
+
+    fn update(&mut self, dt: Duration) {
+        self.actions.iter_mut().for_each(|action|
+            action.update(dt)
+        );  
+    }
+    
+    fn is_finished(&self) -> bool {
+        self.actions.iter().all(|action|
+            action.is_finished()
+        )
+    }
+
+    fn stop(&mut self) {
+        self.actions.iter_mut().for_each(|action|
+            action.stop()
+        );  
+    }
+
+    fn abort(&mut self) {
+        self.actions.iter_mut().for_each(|action|
+            action.abort()
+        );  
+    }
+}
+
+impl Display for ParallelSequence {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Parallel Sequence: {}", 
+            self.actions.iter().fold("".to_string(), |acc, action| acc + format!("{}\n", action).as_str())
+        )
+    }
+}
