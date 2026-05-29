@@ -25,9 +25,8 @@ pub fn move_to_source_zone_from_qr() -> Sequence {
 pub fn move_to_temporary_storage_zone() -> Sequence {
     Sequence::new("Moving to temporary storage zone").then(
         Move::start_from(Landmark::SourceZone)
-            .to(Landmark::CentralRightCrossing)
-            .to(Landmark::TemporaryStorageZone)
-            .rotate_between(0.95, 1.0),
+            .to(Landmark::CentralRightCrossing).rotate_between(0.0, 0.3)
+            .to(Landmark::TemporaryStorageZone).rotate_between(0.99, 1.0)
     )
 }
 
@@ -43,7 +42,7 @@ pub fn move_to_source_zone_from_final_processing_zone() -> Sequence {
     Sequence::new("Moving to source zone").then(
         Move::start_from(Landmark::FinalProcessingZone)
             .to(Landmark::UpperRightTurn)
-            .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.70 }))),
+            .to(Landmark::Custom(Landmark::SourceZone.pose().with_position(Vec2 { x: 0.10, y: 0.65 }))),
     )
 }
 
