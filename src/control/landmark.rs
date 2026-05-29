@@ -34,32 +34,32 @@ impl Landmark {
             },
 
             Landmark::SourceZone => Pose {
-                position: Vec2::new(0.10, 0.70),
+                position: Vec2::new(0.10, 0.72),
                 rotation: PI,
             },
 
             Landmark::CentralRightCrossing => Pose {
-                position: Vec2::new(0.1, 0.50),
+                position: Vec2::new(0.1, 0.52),
                 rotation: FRAC_PI_2,
             },
 
             Landmark::TemporaryStorageZone => Pose {
-                position: Vec2::new(0.95, 0.50),
+                position: Vec2::new(0.95, 0.52),
                 rotation: 0.0,
             },
 
             Landmark::UpperLeftTurn => Pose {
-                position: Vec2::new(0.95, 0.90),
+                position: Vec2::new(0.95, 0.92),
                 rotation: -FRAC_PI_2,
             },
 
             Landmark::FinalProcessingZone => Pose {
-                position: Vec2::new(0.55, 0.90),
+                position: Vec2::new(0.55, 0.92),
                 rotation: -FRAC_PI_2,
             },
 
             Landmark::UpperRightTurn => Pose {
-                position: Vec2::new(0.05, 0.90),
+                position: Vec2::new(0.05, 0.92),
                 rotation: PI,
             },
             Landmark::Custom(pose) => *pose
