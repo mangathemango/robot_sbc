@@ -25,7 +25,7 @@ use crate::{
         },
         routines::utils::{beep, initialize},
     },
-    dashboard::layout::ui,
+    dashboard::layout::ui, devices::maixcam::circle::MaixcamCircleColor,
 };
 
 pub fn start() {
@@ -109,7 +109,12 @@ fn run() -> Result<(), io::Error> {
                     KeyCode::Char('f') => {
                         ROBOT
                             .stm32_controller()
-                            .set_vertical_arm_position(ArmLiftPreset::Source.to_position());
+                            .set_vertical_arm_position(ArmLiftPreset::Up.to_position());
+                    }
+                    KeyCode::Char('g') => {
+                        ROBOT
+                            .stm32_controller()
+                            .set_vertical_arm_position(ArmLiftPreset::Ground(MaixcamCircleColor::Green).to_position());
                     }
                     _ => (),
                 };
