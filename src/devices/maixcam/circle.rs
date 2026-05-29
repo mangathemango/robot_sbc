@@ -8,14 +8,15 @@ pub struct MaixcamCircle {
     pub speed: f32,
     pub color: MaixcamCircleColor,
     pub kind: MaixcamCircleKind,
+    pub area: f32
 }
 
 impl Display for MaixcamCircle {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "{:?} circle at {:.5} moving at speed {:.3}",
-            self.color, self.position, self.speed
+            "{:?} circle at {:.5} with area {:.3} moving at speed {:.3}",
+            self.color, self.position, self.area, self.speed
         )
     }
 }

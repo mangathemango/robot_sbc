@@ -1,21 +1,19 @@
-use crate::devices::{
-    maixcam::{
-        MAIXCAM_DOTENV_KEY,
-        circle::{MaixcamCircle, MaixcamCircleColor, MaixcamCircleKind},
-        message::MaixcamMessage,
-    }
+use crate::devices::maixcam::{
+    MAIXCAM_DOTENV_KEY,
+    circle::{MaixcamCircle, MaixcamCircleColor, MaixcamCircleKind},
+    message::MaixcamMessage,
 };
 
 use glam::Vec2;
 use serde::Deserialize;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone, Copy)]
 struct NetworkPosition {
     x: f32,
     y: f32,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 struct NetworkDetection {
     #[serde(rename = "type")]
     detection_type: String,
@@ -23,6 +21,8 @@ struct NetworkDetection {
     color: String,
 
     position: NetworkPosition,
+
+    area: f32,
 }
 
 #[derive(Debug, Deserialize)]
@@ -31,8 +31,10 @@ struct NetworkPacket {
 }
 
 use std::{
+    collections::HashMap,
     io::{BufRead, BufReader},
-    net::TcpStream, time::Duration,
+    net::TcpStream,
+    time::Duration,
 };
 
 #[derive(Debug)]
@@ -103,9 +105,21 @@ impl MaixcamDriver {
 
         let packet: NetworkPacket = serde_json::from_str(&line).map_err(|e| e.to_string())?;
 
-        let circles = packet
-            .detections
-            .into_iter()
+        let mut best_by_color: HashMap<String, NetworkDetection> = HashMap::new();
+
+        for detection in packet.detections {
+            best_by_color
+                .entry(detection.color.clone())
+                .and_modify(|existing| {
+                    if detection.position.y > existing.position.y {
+                        *existing = detection.clone();
+                    }
+                })
+                .or_insert(detection);
+        }
+
+        let circles = best_by_color
+            .into_values()
             .map(|d| {
                 let color = match d.color.as_str() {
                     "red" => MaixcamCircleColor::Red,
@@ -117,7 +131,7 @@ impl MaixcamDriver {
                 let kind = match d.detection_type.as_str() {
                     "ring" => MaixcamCircleKind::Ring,
                     "solid" => MaixcamCircleKind::Solid,
-                    &_ => MaixcamCircleKind::default()
+                    _ => MaixcamCircleKind::default(),
                 };
 
                 MaixcamCircle {
@@ -125,6 +139,7 @@ impl MaixcamDriver {
                     speed: 0.0,
                     kind,
                     color,
+                    area: d.area,
                 }
             })
             .collect();
