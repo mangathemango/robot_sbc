@@ -30,7 +30,7 @@ impl Default for Move {
             settle_time: Duration::from_millis(300),
             state: MoveState::Translating,
             max_speed: 0.012,
-            max_rotation: 0.004
+            max_rotation: 0.006
         }
     }
 }
