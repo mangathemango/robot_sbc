@@ -17,6 +17,7 @@ pub struct Move {
     settle_time: Duration,
     state: MoveState,
     max_speed: f32,
+    max_rotation: f32
 }
 
 impl Default for Move {
@@ -25,10 +26,11 @@ impl Default for Move {
             route: Route::new(),
             pure_pursuit: PurePursuitController::new(0.005),
             linear_pid: PidController::new(1.5, 0.0, 0.3, 0.001, 0.0),
-            angular_pid: PidController::new(-0.006, -0.0, -0.0003, 0.05, 1.0),
+            angular_pid: PidController::new(-0.01, -0.0, -0.0003, 0.05, 1.0),
             settle_time: Duration::from_millis(300),
             state: MoveState::Translating,
             max_speed: 0.012,
+            max_rotation: 0.004
         }
     }
 }
@@ -168,7 +170,7 @@ impl Action for Move {
         let angular_output = match self.state {
             MoveState::Translating => self.angular_pid.update(initial_angular_error, dt),
             MoveState::Rotating => self.angular_pid.update(pursuit_angular_error, dt)
-        };
+        }.clamp(-self.max_rotation, self.max_rotation);
 
         // Set velocity to the robot
         let target_twist = Twist::new(linear_output, angular_output);
