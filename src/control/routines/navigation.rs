@@ -28,7 +28,7 @@ pub fn move_to_temporary_storage_zone() -> Sequence {
             .to(Landmark::CentralRightCrossing)
     ).then(
         Move::start_from(Landmark::CentralRightCrossing)
-            .to(Landmark::TemporaryStorageZone).rotate_between(0.99, 1.0)
+            .to(Landmark::TemporaryStorageZone).rotate_between(0.95, 1.0)
     )
 }
 
