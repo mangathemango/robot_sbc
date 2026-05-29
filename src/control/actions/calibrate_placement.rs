@@ -16,6 +16,7 @@ pub struct CalibratePlacement {
     angular_pid: PidController,
     mode: CalibrateMode,
     initial_rotation: f32,
+    angular_offset: f32,
 }
 
 impl CalibratePlacement {
@@ -23,9 +24,15 @@ impl CalibratePlacement {
         Self {
             linear_pid: PidController::new(0.008, 0.0001, 0.0001, 0.01, 1.0),
             angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
+            angular_offset: 0.0,
             mode,
             ..Default::default()
         }
+    }
+
+    pub fn with_angular_offset(mut self, offset: f32) -> Self {
+        self.angular_offset = offset;
+        self
     }
 
     pub fn ground() -> Self {
@@ -102,7 +109,7 @@ impl Action for CalibratePlacement {
 
             linear_correction = linear_correction.rotate(Vec2::from_angle(-FRAC_PI_2));
 
-            let angular_correction = self.angular_pid.update(angular_error, dt);
+            let angular_correction = self.angular_pid.update(angular_error + self.angular_offset, dt);
 
             let target_twist = Twist::new(linear_correction, angular_correction);
             ROBOT.stm32_controller().set_twist(target_twist);
