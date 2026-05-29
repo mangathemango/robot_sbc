@@ -8,6 +8,7 @@ use crate::control::routines::utils::{beep, set_oled_display_text_stop};
 
 pub fn spawn_action_executor_thread() {
     std::thread::spawn(|| {
+        let mut paused = true;
         let mut last_tick = Instant::now();
         loop {
             let now = Instant::now();
@@ -21,13 +22,14 @@ pub fn spawn_action_executor_thread() {
             if ROBOT.stm32_state().key1_is_pressed() {
                 if action_queue.is_finished() {
                     action_queue.enqueue(main_sequence());
+                    paused = false;
                 } else {
-                    action_queue.abort();
-                    action_queue.enqueue(set_oled_display_text_stop());
-                    action_queue.enqueue(beep());
+                    paused = !paused;
                 }
             }
-            action_queue.update(dt);
+            if !paused {
+                action_queue.update(dt);
+            }
             last_tick = now;
         }
     });
