@@ -25,7 +25,7 @@ impl Default for Move {
             route: Route::new(),
             pure_pursuit: PurePursuitController::new(0.005),
             linear_pid: PidController::new(1.5, 0.0, 0.3, 0.001, 0.0),
-            angular_pid: PidController::new(-0.005, -0.0005, -0.0005, 0.05, 1.0),
+            angular_pid: PidController::new(-0.002, -0.0005, -0.0005, 0.05, 1.0),
             settle_time: Duration::from_millis(300),
             state: MoveState::Translating,
             max_speed: 0.012,
@@ -156,7 +156,7 @@ impl Action for Move {
             .update(goal_linear_error.length(), dt)
             .clamp(0.0, self.max_speed);
 
-            
+
         if self.linear_pid.is_settled_for(self.settle_time) {
             self.state = MoveState::Rotating;
         }
