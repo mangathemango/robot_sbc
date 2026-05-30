@@ -14,32 +14,24 @@ pub struct CalibratePlacement {
     chosen_circle: Option<MaixcamCircle>,
     linear_pid: PidController,
     angular_pid: PidController,
-    mode: CalibrateMode,
     initial_rotation: f32,
     angular_offset: f32,
 }
 
 impl CalibratePlacement {
-    pub fn from_mode(mode: CalibrateMode) -> Self {
+    pub fn new() -> Self {
         Self {
             linear_pid: PidController::new(0.008, 0.0001, 0.0001, 0.01, 1.0),
             angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
             angular_offset: 0.0,
-            mode,
             ..Default::default()
         }
     }
+    
 
     pub fn with_angular_offset(mut self, offset: f32) -> Self {
         self.angular_offset = offset;
         self
-    }
-
-    pub fn ground() -> Self {
-        Self::from_mode(CalibrateMode::Ground)
-    }
-    pub fn stack() -> Self {
-        Self::from_mode(CalibrateMode::Stack)
     }
 
     pub fn while_keeping_rotation(mut self, rotation: f32) -> Self {
@@ -83,7 +75,7 @@ impl Action for CalibratePlacement {
             };
 
             let target_state = Pose {
-                position: self.mode.target_circle_position(),
+                position: Vec2::new(0.46562, 0.60417),
                 rotation: self.initial_rotation,
             };
 
@@ -132,28 +124,10 @@ impl Display for CalibratePlacement {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(
             f,
-            "Calibrating placment with mode {:?}\nChosen Circle: {}\nTarget position: {}\nLinear PID: {}\n\nAngular PID: {}",
-            self.mode,
+            "Calibrating placment with mode {:?}\nLinear PID: {}\n\nAngular PID: {}",
             self.chosen_circle.unwrap_or_default(),
-            self.mode.target_circle_position(),
             self.linear_pid,
             self.angular_pid,
         )
-    }
-}
-
-#[derive(Debug, Default)]
-pub enum CalibrateMode {
-    #[default]
-    Ground,
-    Stack,
-}
-
-impl CalibrateMode {
-    pub fn target_circle_position(&self) -> Vec2 {
-        match self {
-            CalibrateMode::Ground => Vec2::new(0.46562, 0.60417),
-            CalibrateMode::Stack => Vec2::new(0.46562, 0.60417),
-        }
     }
 }

@@ -104,7 +104,6 @@ pub enum ArmExtendPreset {
 
 impl ArmExtendPreset {
     pub fn to_position(&self) -> u16 {
-        todo!("Add new arm extension presets for new storage placing tech");
         match self { 
             Self::Forward => 0,
             Self::Back => 4800,
@@ -128,11 +127,8 @@ impl ArmExtendPreset {
                 2 => 2000,
                 _ => 0,
             },
-            Self::GroundPlacement(color) => match color {
-                MaixcamCircleColor::Blue => 400,
-                MaixcamCircleColor::Green => 2000,
-                MaixcamCircleColor::Red => 100,
-            },
+            _ => 0
+                                                           
         }
     }
 }

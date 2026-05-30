@@ -100,17 +100,18 @@ pub fn place_material_ground(color: MaixcamCircleColor) -> Sequence {
 
 pub fn pick_up_all_materials_from_ground_1() -> RuntimeSequence {
     RuntimeSequence::new(|| {
-        let queue = ROBOT.qr_state().color_queue_1;
-
-        let mut sequence = Sequence::new("Placing materials on the ground (First sequence)");
-        if let Some(queue) = queue {
-            queue.into_iter().enumerate().for_each(|(index, color)| {
-                sequence.enqueue(grab_material_from_ground(color));
-                sequence.enqueue(place_material_into_storage(index as u8));
-            });
-        }
-        sequence
+        let queue = ROBOT.qr_state().color_queue_1.unwrap_or_default();
+        pick_up_all_materials_from_ground(queue)
     })
+}
+
+pub fn pick_up_all_materials_from_ground(queue: Vec<MaixcamCircleColor>) -> Sequence {
+    let mut sequence = Sequence::new("Placing materials on the ground (First sequence)");
+    queue.into_iter().enumerate().for_each(|(index, color)| {
+        sequence.enqueue(grab_material_from_ground(color));
+        sequence.enqueue(place_material_into_storage(index as u8));
+    });
+    sequence
 }
 
 pub fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
@@ -122,7 +123,6 @@ pub fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
         .then(ExtendArm::to_placement(color))
         .then(RotateClaw::close())
 }
-
 
 
 pub fn pick_up_all_materials_from_source_2() -> RuntimeSequence {

@@ -5,7 +5,7 @@ use crate::control::{
     },
     routines::{
         calibration::{
-            calibrate_at_final_processing_zone, calibrate_at_final_processing_zone_stacked,
+            calibrate_at_final_processing_zone,
             calibrate_at_finished_product_zone, calibrate_at_temporary_storage_zone,
         },
         material_handling::{
