@@ -1,4 +1,4 @@
-use std::{cmp::Ordering, collections::HashMap, f32::consts::FRAC_PI_2, fmt::Display};
+use std::{cmp::Ordering, collections::HashMap, f32::consts::FRAC_PI_2, fmt::Display, time::Duration};
 
 use glam::Vec2;
 
@@ -24,6 +24,11 @@ pub struct CalibrateTemporary {
     angular_offset: f32,
     state: CalibrateState,
     pickup_sequence: Sequence,
+
+    current_speed: i16,
+    current_direction: i16,
+    period: Duration,
+    timer: Duration,
 }
 
 impl CalibrateTemporary {
@@ -36,6 +41,10 @@ impl CalibrateTemporary {
             angular_offset: 0.0,
             state: Wiggle,
             pickup_sequence: Sequence::new("yes"),
+            current_speed: 0,
+            current_direction: 1,
+            period: Duration::from_millis(1000),
+            timer: Duration::ZERO
         }
     }
 }
@@ -47,7 +56,16 @@ impl Action for CalibrateTemporary {
                 let maixcam = ROBOT.maixcam_state();
                 let mut circles = maixcam.circles.clone();
                 if circles.len() != 3 {
-                    // Wiggle
+                    self.timer += dt;
+                    if self.timer > self.period {
+                        self.timer = Duration::ZERO;
+                        self.current_speed += 5;
+                        self.current_direction *= -1;
+                    }
+
+
+                    let v = self.current_speed * self.current_direction;
+                    ROBOT.stm32_controller().set_wheel_velocities([v,v,v,v]);
                 } else {
                     circles.sort_by(|a, b| {
                         a.position
@@ -82,8 +100,6 @@ impl Action for CalibrateTemporary {
                     color_order[2],
                     color_order[0],
                 ]);
-
-                
 
                 if let Some(circle) = chosen_circle {
                     let circle_position = circle.position;
@@ -120,6 +136,10 @@ impl Action for CalibrateTemporary {
                     ROBOT.stm32_controller().set_twist(target_twist);
                 } else {
                     ROBOT.stm32_controller().set_twist(Twist::ZERO);
+                }
+
+                if self.linear_pid.is_settled_for(Duration::from_millis(1000)) && self.angular_pid.is_settled_for(Duration::from_millis(1000)) {
+                    self.state = CalibrateState::Pickup;
                 }
             }
             CalibrateState::Pickup => {
