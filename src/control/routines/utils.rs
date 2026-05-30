@@ -59,3 +59,7 @@ pub fn reset_arm_state() -> Sequence {
         .then(ExtendArm::to_calibration())
         .then(beep())
 }
+
+pub fn unleash_utter_bonfire_on_this_mortal_realm() -> Sequence {
+    todo!("unspeakable")
+}

@@ -1,5 +1,8 @@
 use std::{
-    cmp::Ordering, f32::consts::{FRAC_PI_2, PI}, fmt::Display, time::Duration
+    cmp::Ordering,
+    f32::consts::{FRAC_PI_2, PI},
+    fmt::Display,
+    time::Duration,
 };
 
 use glam::Vec2;
@@ -51,7 +54,8 @@ impl Action for CalibrateSource {
     fn update(&mut self, dt: Duration) {
         let circles = ROBOT.maixcam_state().circles.clone();
         let chosen_circle = circles.iter().max_by(|a, b| {
-            a.position.y
+            a.position
+                .y
                 .partial_cmp(&b.position.y)
                 .unwrap_or(Ordering::Equal)
         });
@@ -110,7 +114,9 @@ impl Action for CalibrateSource {
 
                     // Get PID outputs from motion_policy
                     let linear_output_direction = linear_error.normalize_or_zero();
-                    let linear_output_speed = self.linear_pid.update(linear_error.length(), dt)
+                    let linear_output_speed = self
+                        .linear_pid
+                        .update(linear_error.length(), dt)
                         .clamp(0.0, 0.01);
                     let mut linear_output = linear_output_speed * linear_output_direction;
 
@@ -134,7 +140,9 @@ impl Action for CalibrateSource {
 
     fn stop(&mut self) {
         ROBOT.stm32_controller().set_twist(Twist::ZERO);
-        ROBOT.odometry_state().set_current_pose(Landmark::SourceZone.pose());
+        ROBOT
+            .odometry_state()
+            .set_current_pose(Landmark::FinishedProductZone.pose());
     }
 }
 

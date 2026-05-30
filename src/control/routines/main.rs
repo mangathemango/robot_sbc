@@ -1,8 +1,12 @@
 use crate::control::{
-    actions::{general::Sequence, rotate_arm::RotateArm},
+    actions::{
+        general::{OneShot, Sequence},
+        rotate_arm::RotateArm,
+    },
     routines::{
         calibration::{
-            calibrate_at_final_processing_zone, calibrate_at_final_processing_zone_stacked, calibrate_at_source_zone, calibrate_at_temporary_storage_zone
+            calibrate_at_final_processing_zone, calibrate_at_final_processing_zone_stacked,
+            calibrate_at_finished_product_zone, calibrate_at_temporary_storage_zone,
         },
         material_handling::{
             pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2,
@@ -11,9 +15,9 @@ use crate::control::{
             place_all_materials_stacked,
         },
         navigation::{
-            move_back_to_start, move_to_final_processing_zone, move_to_qr_and_find_qr,
-            move_to_source_zone_from_final_processing_zone, move_to_source_zone_from_qr,
-            move_to_temporary_storage_zone,
+            move_back_to_start, move_to_final_processing_zone, move_to_finished_product_zone,
+            move_to_qr_and_find_qr, move_to_temporary_storage_zone_from_finished_product_zone,
+            move_to_temporary_storage_zone_from_qr,
         },
         utils::{beep, initialize, reset_arm_state},
     },
@@ -24,25 +28,31 @@ pub fn main_sequence() -> Sequence {
         .then(beep())
         .then(initialize())
         .then(move_to_qr_and_find_qr())
-        .then(move_to_source_zone_from_qr())
-        .then(calibrate_at_source_zone())
-        .then(pick_up_all_materials_from_source_1()).then(RotateArm::idle())
-        .then(move_to_temporary_storage_zone())
+        .then(move_to_temporary_storage_zone_from_qr())
         .then(calibrate_at_temporary_storage_zone())
-        .then(place_all_materials_on_ground_1())
-        .then(pick_up_all_materials_from_ground_1()).then(reset_arm_state())
+        .then(pick_up_all_materials_from_ground_1())
+        .then(reset_arm_state())
         .then(move_to_final_processing_zone())
         .then(calibrate_at_final_processing_zone())
-        .then(place_all_materials_on_ground_1()).then(reset_arm_state())
-        .then(move_to_source_zone_from_final_processing_zone())
-        .then(calibrate_at_source_zone())
-        .then(pick_up_all_materials_from_source_2()).then(RotateArm::idle())
-        .then(move_to_temporary_storage_zone())
+        .then(place_all_materials_on_ground_1())
+        .then(pick_up_all_materials_from_ground_1())
+        .then(reset_arm_state())
+        .then(move_to_finished_product_zone())
+        .then(calibrate_at_finished_product_zone())
+        .then(OneShot::new(|| todo!("Place shit from storage to finished product zone")))
+        .then(reset_arm_state())
+        .then(move_to_temporary_storage_zone_from_finished_product_zone())
         .then(calibrate_at_temporary_storage_zone())
-        .then(place_all_materials_on_ground_2())
-        .then(pick_up_all_materials_from_ground_2()).then(reset_arm_state())
+        .then(pick_up_all_materials_from_ground_2())
+        .then(reset_arm_state())
         .then(move_to_final_processing_zone())
-        .then(calibrate_at_final_processing_zone_stacked())
-        .then(place_all_materials_stacked()).then(reset_arm_state())
+        .then(calibrate_at_final_processing_zone())
+        .then(place_all_materials_on_ground_2())
+        .then(pick_up_all_materials_from_ground_2())
+        .then(reset_arm_state())
+        .then(move_to_finished_product_zone())
+        .then(calibrate_at_finished_product_zone())
+        .then(OneShot::new(|| todo!("Place shit from storage to finished product zone")))
+        .then(reset_arm_state())
         .then(move_back_to_start())
 }

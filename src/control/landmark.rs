@@ -1,6 +1,6 @@
 pub const LANDMARK_SCALE: f32 = 0.05;
 
-use std::{f32::consts::{FRAC_PI_2, PI}};
+use std::f32::consts::{FRAC_PI_2, PI};
 
 use glam::Vec2;
 
@@ -10,14 +10,14 @@ use crate::math::Pose;
 pub enum Landmark {
     Start,
     QrZone,
-    SourceZone,
+    FinishedProductZone,
     CentralRightCrossing,
     TemporaryStorageZone,
     UpperLeftTurn,
     FinalProcessingZone,
     UpperRightTurn,
 
-    Custom(Pose)
+    Custom(Pose),
 }
 
 impl Landmark {
@@ -33,7 +33,7 @@ impl Landmark {
                 rotation: PI,
             },
 
-            Landmark::SourceZone => Pose {
+            Landmark::FinishedProductZone => Pose {
                 position: Vec2::new(0.10, 0.75),
                 rotation: PI,
             },
@@ -62,7 +62,7 @@ impl Landmark {
                 position: Vec2::new(0.10, 0.90),
                 rotation: PI,
             },
-            Landmark::Custom(pose) => *pose
+            Landmark::Custom(pose) => *pose,
         };
         normalized.scale(LANDMARK_SCALE)
     }
