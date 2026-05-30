@@ -7,20 +7,17 @@ use crate::{
             extend_arm::ExtendArm,
             general::{OneShot, Sequence, WaitFor},
         },
-        routines::{material_handling::place_material_into_storage, utils::beep},
-    },
+        routines::{material_handling::{grab_material_from_ground, place_material_into_storage}, utils::{beep, reset_arm_state}},
+    }, devices::maixcam::circle::MaixcamCircleColor,
 };
 
 #[allow(unused)]
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
-        // .then(place_material_ground(MaixcamCircleColor::Green))
-        .then(beep())
-        .then(WaitFor::new(Duration::from_millis(1000)))
-        .then(beep())
-        .then(WaitFor::new(Duration::from_millis(1000)))
-        .then(beep())
-        .then(WaitFor::new(Duration::from_millis(1000)))
+        .then(reset_arm_state())
+        .then(grab_material_from_ground(MaixcamCircleColor::Green))
+        .then(place_material_into_storage(1))
+        .then(reset_arm_state())
 }
 
 #[allow(unused)]
