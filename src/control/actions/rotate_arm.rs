@@ -121,9 +121,9 @@ impl ArmRotationPreset {
         match self {
             Self::Idle => 180,
             Self::Storage(index) => match index {
-                0 => 129,
+                0 => todo!("this will change"),
                 1 => 152,
-                2 => 163,
+                2 => todo!("this will change"),
                 _ => 180
             },
             Self::Placement(color) => match color {

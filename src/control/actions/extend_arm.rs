@@ -104,10 +104,12 @@ pub enum ArmExtendPreset {
 
 impl ArmExtendPreset {
     pub fn to_position(&self) -> u16 {
-        match self {
+        todo!("Add new arm extension presets for new storage placing tech");
+        match self { 
             Self::Forward => 0,
             Self::Back => 4800,
             Self::Calibration => 2000,
+
             Self::StoragePlacingSpin(index) => match *index {
                 0 => 4350,
                 1 => 2900,
