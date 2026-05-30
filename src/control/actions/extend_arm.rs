@@ -127,7 +127,11 @@ impl ArmExtendPreset {
                 2 => 2000,
                 _ => 0,
             },
-            _ => 0
+            Self::GroundPlacement(color) => match color {
+                MaixcamCircleColor::Blue => 400,
+                MaixcamCircleColor::Green => 2000,
+                MaixcamCircleColor::Red => 100,
+            },
                                                            
         }
     }

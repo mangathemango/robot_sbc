@@ -90,7 +90,7 @@ impl ArmLiftPreset {
     pub fn to_position(&self) -> u16 {
         match self {
             ArmLiftPreset::Up => 0,
-            ArmLiftPreset::StoragePlacing => todo!("This needs to be lower"),
+            ArmLiftPreset::StoragePlacing => 0,
             ArmLiftPreset::StorageGrabbing => 7500,
             ArmLiftPreset::Ground(color) => {
                 match color {
