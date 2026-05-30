@@ -64,7 +64,7 @@ impl ClawRotationPreset {
         match self {
             ClawRotationPreset::Open => 100,
             ClawRotationPreset::SoftOpen => 45,
-            ClawRotationPreset::Close => 22,
+            ClawRotationPreset::Close => 0,
         }
     }
 }
