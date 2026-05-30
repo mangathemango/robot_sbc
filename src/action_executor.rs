@@ -21,14 +21,12 @@ pub fn spawn_action_executor_thread() {
             let mut action_queue = ROBOT.action_queue_mut();
             if ROBOT.stm32_state().key1_is_pressed() {
                 if action_queue.is_finished() {
-                    action_queue.enqueue(main_sequence());
-                    paused = false;
+                    action_queue.enqueue(test_sequence());
                 } else {
-                    paused = !paused;
+                    action_queue.abort();
+                    action_queue.enqueue(set_oled_display_text_stop());
+                    action_queue.enqueue(beep());
                 }
-            }
-            if !paused {
-                action_queue.update(dt);
             }
             last_tick = now;
         }

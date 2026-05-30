@@ -6,15 +6,21 @@ use crate::{
         actions::{
             extend_arm::ExtendArm,
             general::{OneShot, Sequence, WaitFor},
-        }, routines::material_handling::place_material_into_storage}
-    ,
+        },
+        routines::{material_handling::place_material_into_storage, utils::beep},
+    },
 };
 
 #[allow(unused)]
 pub fn test_sequence() -> Sequence {
     Sequence::new("Test Sequence")
-    // .then(place_material_ground(MaixcamCircleColor::Green))
-        .then(place_material_into_storage(0))
+        // .then(place_material_ground(MaixcamCircleColor::Green))
+        .then(beep())
+        .then(WaitFor::new(Duration::from_millis(1000)))
+        .then(beep())
+        .then(WaitFor::new(Duration::from_millis(1000)))
+        .then(beep())
+        .then(WaitFor::new(Duration::from_millis(1000)))
 }
 
 #[allow(unused)]
