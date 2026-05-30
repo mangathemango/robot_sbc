@@ -2,7 +2,19 @@ use std::{cmp::Ordering, collections::HashMap, f32::consts::FRAC_PI_2, fmt::Disp
 
 use glam::Vec2;
 
-use crate::{ROBOT, control::{actions::{Action, calibrate_temporary::CalibrateState::{Calibrate, Wiggle}, general::Sequence}, routines::material_handling::pick_up_all_materials_from_ground}, devices::maixcam::circle::MaixcamCircleColor, math::{PidController, Pose, Twist}};
+use crate::{
+    ROBOT,
+    control::{
+        actions::{
+            Action,
+            calibrate_temporary::CalibrateState::{Calibrate, Wiggle},
+            general::Sequence,
+        },
+        routines::material_handling::pick_up_all_materials_from_ground,
+    },
+    devices::maixcam::circle::MaixcamCircleColor,
+    math::{PidController, Pose, Twist},
+};
 
 pub struct CalibrateTemporary {
     linear_pid: PidController,
@@ -23,7 +35,7 @@ impl CalibrateTemporary {
             initial_rotation: 0.0,
             angular_offset: 0.0,
             state: Wiggle,
-            pickup_sequence: Sequence::new("yes")
+            pickup_sequence: Sequence::new("yes"),
         }
     }
 }
@@ -37,25 +49,30 @@ impl Action for CalibrateTemporary {
                 if circles.len() != 3 {
                     // Wiggle
                 } else {
-                    circles.sort_by(|a, b|
-                        a.position.x.partial_cmp(&b.position.x).unwrap_or(Ordering::Equal)
-                    );
+                    circles.sort_by(|a, b| {
+                        a.position
+                            .x
+                            .partial_cmp(&b.position.x)
+                            .unwrap_or(Ordering::Equal)
+                    });
                     let maixcam_queue = [circles[0].color, circles[1].color, circles[2].color];
                     let mut map = HashMap::new();
-                    
+
                     map.insert(maixcam_queue[0], MaixcamCircleColor::Blue);
                     map.insert(maixcam_queue[1], MaixcamCircleColor::Green);
                     map.insert(maixcam_queue[2], MaixcamCircleColor::Red);
-                    
+
                     let qr_queue = ROBOT.qr_state().color_queue_1.unwrap();
                     let preset_queue = qr_queue
-                        .into_iter().map(|color| *map.get(&color).unwrap()).collect();
+                        .into_iter()
+                        .map(|color| *map.get(&color).unwrap())
+                        .collect();
 
                     self.color_order = Some(maixcam_queue);
                     self.pickup_sequence = pick_up_all_materials_from_ground(preset_queue);
                     self.state = CalibrateState::Calibrate;
                 }
-            },
+            }
             CalibrateState::Calibrate => {
                 let color_order = self.color_order.unwrap();
                 let current_rotation = ROBOT.odometry_state().current_pose.rotation;
@@ -66,49 +83,51 @@ impl Action for CalibrateTemporary {
                     color_order[0],
                 ]);
 
-        // let angle_cirlce = maixcam_state.find_priority_ring(&[
-        //     MaixcamCircleColor::Red,
-        //     MaixcamCircleColor::Blue,
-        // ]);
+                
 
-        if let Some(circle) = chosen_circle {
-            let circle_position = circle.position;
+                if let Some(circle) = chosen_circle {
+                    let circle_position = circle.position;
 
-            // Move the robot linearly so that the circle ends up in the target position while keeping the initial rotation stable
-            let current_state = Pose {
-                position: circle_position,
-                rotation: current_rotation,
-            };
 
-            let target_state = Pose {
-                position: Vec2::new(0.46562, 0.60417),
-                rotation: self.initial_rotation,
-            };
+                    // Move the robot linearly so that the circle ends up in the target position while keeping the initial rotation stable
+                    let current_state = Pose {
+                        position: circle_position,
+                        rotation: current_rotation,
+                    };
 
-            let (linear_error, angular_error) = current_state.difference(target_state).to_components();
+                    let target_state = Pose {
+                        position: Vec2::new(0.46562, 0.60417),
+                        rotation: self.initial_rotation,
+                    };
 
-            let linear_direction = linear_error.normalize_or_zero();
-            let linear_correction_speed = self.linear_pid
-                .update(linear_error.length(), dt)
-                .clamp(0.0, 0.01);
-            let mut linear_correction = linear_direction * linear_correction_speed;
+                    let (linear_error, angular_error) =
+                        current_state.difference(target_state).to_components();
 
-            linear_correction = linear_correction.rotate(Vec2::from_angle(-FRAC_PI_2));
+                    let linear_direction = linear_error.normalize_or_zero();
+                    let linear_correction_speed = self
+                        .linear_pid
+                        .update(linear_error.length(), dt)
+                        .clamp(0.0, 0.01);
+                    let mut linear_correction = linear_direction * linear_correction_speed;
 
-            let angular_correction = self.angular_pid.update(angular_error + self.angular_offset, dt);
+                    linear_correction = linear_correction.rotate(Vec2::from_angle(-FRAC_PI_2));
 
-            let target_twist = Twist::new(linear_correction, angular_correction);
-            ROBOT.stm32_controller().set_twist(target_twist);
-        } else {
-            ROBOT.stm32_controller().set_twist(Twist::ZERO);
-        }
-            },
+                    let angular_correction = self
+                        .angular_pid
+                        .update(angular_error + self.angular_offset, dt);
+
+                    let target_twist = Twist::new(linear_correction, angular_correction);
+                    ROBOT.stm32_controller().set_twist(target_twist);
+                } else {
+                    ROBOT.stm32_controller().set_twist(Twist::ZERO);
+                }
+            }
             CalibrateState::Pickup => {
                 self.pickup_sequence.update(dt);
             }
         }
     }
-    
+
     fn is_finished(&self) -> bool {
         self.state == CalibrateState::Pickup && self.pickup_sequence.is_finished()
     }
@@ -124,5 +143,5 @@ impl Display for CalibrateTemporary {
 enum CalibrateState {
     Wiggle,
     Calibrate,
-    Pickup
+    Pickup,
 }

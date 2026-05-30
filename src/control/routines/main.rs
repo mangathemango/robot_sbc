@@ -9,10 +9,7 @@ use crate::control::{
             calibrate_at_finished_product_zone, calibrate_at_temporary_storage_zone,
         },
         material_handling::{
-            pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2,
-            pick_up_all_materials_from_source_1, pick_up_all_materials_from_source_2,
-            place_all_materials_on_ground_1, place_all_materials_on_ground_2,
-            place_all_materials_stacked,
+            pick_up_all_materials_from_ground_1, pick_up_all_materials_from_ground_2, place_all_materials_on_finished_product_zone_1, place_all_materials_on_finished_product_zone_2, place_all_materials_on_ground_1, place_all_materials_on_ground_2, place_all_materials_stacked
         },
         navigation::{
             move_back_to_start, move_to_final_processing_zone, move_to_finished_product_zone,
@@ -30,7 +27,6 @@ pub fn main_sequence() -> Sequence {
         .then(move_to_qr_and_find_qr())
         .then(move_to_temporary_storage_zone_from_qr())
         .then(calibrate_at_temporary_storage_zone())
-        .then(pick_up_all_materials_from_ground_1())
         .then(reset_arm_state())
         .then(move_to_final_processing_zone())
         .then(calibrate_at_final_processing_zone())
@@ -39,11 +35,10 @@ pub fn main_sequence() -> Sequence {
         .then(reset_arm_state())
         .then(move_to_finished_product_zone())
         .then(calibrate_at_finished_product_zone())
-        .then(OneShot::new(|| todo!("Place shit from storage to finished product zone")))
+        .then(place_all_materials_on_finished_product_zone_1())
         .then(reset_arm_state())
         .then(move_to_temporary_storage_zone_from_finished_product_zone())
         .then(calibrate_at_temporary_storage_zone())
-        .then(pick_up_all_materials_from_ground_2())
         .then(reset_arm_state())
         .then(move_to_final_processing_zone())
         .then(calibrate_at_final_processing_zone())
@@ -52,7 +47,7 @@ pub fn main_sequence() -> Sequence {
         .then(reset_arm_state())
         .then(move_to_finished_product_zone())
         .then(calibrate_at_finished_product_zone())
-        .then(OneShot::new(|| todo!("Place shit from storage to finished product zone")))
+        .then(place_all_materials_on_finished_product_zone_2())
         .then(reset_arm_state())
         .then(move_back_to_start())
 }

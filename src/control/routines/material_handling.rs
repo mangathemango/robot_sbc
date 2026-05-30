@@ -12,15 +12,28 @@ use crate::{
     devices::maixcam::circle::MaixcamCircleColor,
 };
 
-pub fn pick_up_all_materials_from_source_1() -> RuntimeSequence {
+pub fn place_all_materials_on_finished_product_zone_1() -> RuntimeSequence {
     RuntimeSequence::new(|| {
         let queue = ROBOT.qr_state().color_queue_1;
 
         let mut sequence = Sequence::new("Picking up materials from source (First sequence)");
         if let Some(queue) = queue {
             queue.into_iter().enumerate().for_each(|(index, color)| {
-                sequence.enqueue(wait_and_pick_up_material_from_source(color));
-                sequence.enqueue(place_material_into_storage(index as u8));
+                sequence.enqueue(wait_and_place_material_on_finished_product_zone(index as u8, color));
+            });
+        }
+        sequence
+    })
+}
+
+pub fn place_all_materials_on_finished_product_zone_2() -> RuntimeSequence {
+    RuntimeSequence::new(|| {
+        let queue = ROBOT.qr_state().color_queue_2;
+
+        let mut sequence = Sequence::new("Picking up materials from source (First sequence)");
+        if let Some(queue) = queue {
+            queue.into_iter().enumerate().for_each(|(index, color)| {
+                sequence.enqueue(wait_and_place_material_on_finished_product_zone(index as u8, color));
             });
         }
         sequence
@@ -29,12 +42,12 @@ pub fn pick_up_all_materials_from_source_1() -> RuntimeSequence {
 
 
 
-pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Sequence {
+pub fn wait_and_place_material_on_finished_product_zone(storage: u8, color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Waiting to pick up {:?} material from source", color).as_str())
-        .then(RotateClaw::open())
-        .then(RotateArm::to_source())
-        .then(LowerArm::to_source())
+        .then(LiftArm::up())
         .then(ExtendArm::to_source())
+        .then(RotateArm::to_source())
+        .then(RotateClaw::open())
         .then(WaitUntil::new(
             format!("{:?} material is in frame", color).as_str(),
             Duration::from_millis(500),
@@ -48,7 +61,8 @@ pub fn wait_and_pick_up_material_from_source(color: MaixcamCircleColor) -> Seque
                 false
             },
         ))
-        .then(RotateClaw::close())
+        .then(grab_material_from_storage(storage))
+        .then(place_material_finished_product_zone())
 }
 
 pub fn place_material_into_storage(index: u8) -> Sequence {
@@ -125,22 +139,6 @@ pub fn grab_material_from_ground(color: MaixcamCircleColor) -> Sequence {
 }
 
 
-pub fn pick_up_all_materials_from_source_2() -> RuntimeSequence {
-    RuntimeSequence::new(|| {
-        let queue = ROBOT.qr_state().color_queue_2;
-
-        let mut sequence = Sequence::new("Picking up materials from source (Second sequence)");
-        if let Some(queue) = queue {
-            queue.into_iter().enumerate().for_each(|(index, color)| {
-                sequence.enqueue(wait_and_pick_up_material_from_source(color));
-                sequence.enqueue(place_material_into_storage(index as u8));
-            });
-        }
-        sequence
-    })
-}
-
-
 
 pub fn place_all_materials_on_ground_2() -> RuntimeSequence {
     RuntimeSequence::new(|| {
@@ -188,7 +186,14 @@ pub fn place_all_materials_stacked() -> RuntimeSequence {
     })
 }
 
-
+fn place_material_finished_product_zone() -> Sequence {
+    Sequence::new(format!("Place material on finished product zone").as_str())
+        .then(LiftArm::up())
+        .then(ExtendArm::to_source())
+        .then(RotateArm::to_source())
+        .then(LowerArm::to_source())
+        .then(RotateClaw::open())
+}
 
 fn place_material_stacked(color: MaixcamCircleColor) -> Sequence {
     Sequence::new(format!("Stacking {:?} material", color).as_str())

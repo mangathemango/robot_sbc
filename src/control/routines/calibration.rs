@@ -17,7 +17,6 @@ pub fn calibrate_at_finished_product_zone() -> Sequence {
 }
 
 pub fn calibrate_at_temporary_storage_zone() -> Sequence {
-    todo!("Needs reimplentation wiggle wiggle wiggle");
     Sequence::new("Calibrating at temporary storage zone")
         .then(RotateArm::to_calibration())
         .then(
