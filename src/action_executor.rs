@@ -28,6 +28,7 @@ pub fn spawn_action_executor_thread() {
                     action_queue.enqueue(beep());
                 }
             }
+            action_queue.update(dt);
             last_tick = now;
         }
     });
