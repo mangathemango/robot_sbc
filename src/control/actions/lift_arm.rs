@@ -82,6 +82,7 @@ pub enum ArmLiftPreset {
     StoragePlacing,
     StorageGrabbing,
     Source,
+    
     Ground(MaixcamCircleColor),
     Stack,
 }
@@ -95,8 +96,8 @@ impl ArmLiftPreset {
             ArmLiftPreset::Ground(color) => {
                 match color {
                     MaixcamCircleColor::Blue => 35000,
-                    MaixcamCircleColor::Green => 37000,
-                    MaixcamCircleColor::Red => 37000
+                    MaixcamCircleColor::Green => 40000,
+                    MaixcamCircleColor::Red => 40000
                 }
             },
             ArmLiftPreset::Source => 10000,
