@@ -20,7 +20,6 @@ pub struct CalibrateTemporary {
     color_order: [MaixcamCircleColor; 3],
     initial_rotation: f32,
     angular_offset: f32,
-    state: CalibrateState,
 
 }
 
@@ -32,7 +31,6 @@ impl CalibrateTemporary {
             color_order,
             initial_rotation: 0.0,
             angular_offset: 0.0,
-            state: CalibrateState::Calibrate,
         }
     }
 }
@@ -96,7 +94,6 @@ impl Action for CalibrateTemporary {
 impl Display for CalibrateTemporary {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(f, "=== CalibrateTemporary ===")?;
-        writeln!(f, "State           : {:?}", self.state)?;
         writeln!(f, "Color Order     : {:?}", self.color_order)?;
         writeln!(f, "Initial Rot     : {:.3} rad", self.initial_rotation)?;
         writeln!(f, "Angular Offset  : {:.3} rad", self.angular_offset)?;
@@ -104,10 +101,4 @@ impl Display for CalibrateTemporary {
 
         Ok(())
     }
-}
-
-#[derive(PartialEq, Eq, Debug)]
-enum CalibrateState {
-    Calibrate,
-    Pickup,
 }
