@@ -2,7 +2,7 @@ use std::{collections::HashMap, f32::consts::FRAC_PI_2};
 
 use crate::{ROBOT, control::{
     actions::{
-        calibrate_placement::CalibratePlacement, calibrate_source::CalibrateSource, calibrate_temporary::CalibrateTemporary, general::Sequence, rotate_arm::RotateArm, stop::StopMovement
+        calibrate_placement::CalibratePlacement, calibrate_source::CalibrateSource, calibrate_temporary::CalibrateTemporary, general::{RuntimeSequence, Sequence}, rotate_arm::RotateArm, stop::StopMovement
     },
     landmark::Landmark,
     routines::{material_handling::pick_up_all_materials_from_ground, navigation::set_current_landmark_position},
@@ -16,7 +16,9 @@ pub fn calibrate_at_finished_product_zone() -> Sequence {
         .then(StopMovement::new())
 }
 
-pub fn calibrate_at_temporary_storage_zone_1(color_queue: [MaixcamCircleColor; 3]) -> Sequence {
+pub fn calibrate_at_temporary_storage_zone_1(color_queue: [MaixcamCircleColor; 3]) -> RuntimeSequence {
+    RuntimeSequence::new(move || {
+        
     
     let mut map = HashMap::new();
 
@@ -40,10 +42,11 @@ pub fn calibrate_at_temporary_storage_zone_1(color_queue: [MaixcamCircleColor; 3
         .then(set_current_landmark_position(
             Landmark::TemporaryStorageZone,
         ))
+    })
 }
 
-pub fn calibrate_at_temporary_storage_zone_2(color_queue: [MaixcamCircleColor; 3]) -> Sequence {
-    
+pub fn calibrate_at_temporary_storage_zone_2(color_queue: [MaixcamCircleColor; 3]) -> RuntimeSequence {
+    RuntimeSequence::new(move || {
     let mut map = HashMap::new();
 
     map.insert(color_queue[0], MaixcamCircleColor::Blue);
@@ -66,6 +69,7 @@ pub fn calibrate_at_temporary_storage_zone_2(color_queue: [MaixcamCircleColor; 3
         .then(set_current_landmark_position(
             Landmark::TemporaryStorageZone,
         ))
+    })
 }
 pub fn calibrate_at_final_processing_zone() -> Sequence {
     Sequence::new("Calibrating at final processing zone (first round)")
