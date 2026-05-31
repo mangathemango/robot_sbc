@@ -63,9 +63,9 @@ impl Action for CalibrateTemporary {
 
                 if let Some(circle) = chosen_circle {
                     let mut circle_position = circle.position;
-                    if circle.color == color_order[2] {
+                    if circle.color == color_order[0] {
                         circle_position += Vec2::new(0.5, 0.0);
-                    } else if circle.color == color_order[0] {
+                    } else if circle.color == color_order[2] {
                         circle_position -= Vec2::new(0.5, 0.0);
                     }
 
