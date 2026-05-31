@@ -67,13 +67,15 @@ pub fn wait_and_place_material_on_finished_product_zone(storage: u8, color: Maix
 
 pub fn place_material_into_storage(index: u8) -> Sequence {
     Sequence::new(format!("Placing material into storage {}", index).as_str())
-        .then(LiftArm::to_storage_placing())
+        .then(LiftArm::up())
         .then(ExtendArm::to_storage_placing_spin(index))
         .then(RotateArm::to_storage(index).slow())
         .then(ExtendArm::to_storage_placing_drop(index))
+        .then(LiftArm::to_storage_placing())
         .then(WaitFor::new(Duration::from_millis(250)))
-        .then(RotateClaw::open())
+        .then(RotateClaw::soft_open())
         .then(LiftArm::up())
+        .then(RotateClaw::open())
 }
 
 

@@ -63,7 +63,7 @@ impl ClawRotationPreset {
     pub fn to_angle(&self) -> u8 {
         match self {
             ClawRotationPreset::Open => 100,
-            ClawRotationPreset::SoftOpen => 45,
+            ClawRotationPreset::SoftOpen => 20,
             ClawRotationPreset::Close => 0,
         }
     }
