@@ -155,11 +155,33 @@ impl Action for CalibrateTemporary {
 
 impl Display for CalibrateTemporary {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Color queue: {:?}", self.color_order)
+        writeln!(f, "=== CalibrateTemporary ===")?;
+        writeln!(f, "State           : {:?}", self.state)?;
+        writeln!(f, "Color Order     : {:?}", self.color_order)?;
+        writeln!(f, "Initial Rot     : {:.3} rad", self.initial_rotation)?;
+        writeln!(f, "Angular Offset  : {:.3} rad", self.angular_offset)?;
+
+        writeln!(f, "Current Speed   : {}", self.current_speed)?;
+        writeln!(f, "Direction       : {}", self.current_direction)?;
+
+        writeln!(
+            f,
+            "Timer           : {:.2?} / {:.2?}",
+            self.timer,
+            self.period
+        )?;
+
+        writeln!(
+            f,
+            "Pickup Finished : {}",
+            self.pickup_sequence.is_finished()
+        )?;
+
+        Ok(())
     }
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(PartialEq, Eq, Debug)]
 enum CalibrateState {
     Wiggle,
     Calibrate,
