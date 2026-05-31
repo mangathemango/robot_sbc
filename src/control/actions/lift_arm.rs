@@ -96,8 +96,8 @@ impl ArmLiftPreset {
             ArmLiftPreset::Ground(color) => {
                 match color {
                     MaixcamCircleColor::Blue => 35000,
-                    MaixcamCircleColor::Green => 40000,
-                    MaixcamCircleColor::Red => 40000
+                    MaixcamCircleColor::Green => 36400,
+                    MaixcamCircleColor::Red => 36400
                 }
             },
             ArmLiftPreset::Source => 10000,
