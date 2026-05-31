@@ -7,7 +7,6 @@ use crate::{
     control::{
         actions::{
             Action,
-            calibrate_temporary::CalibrateState::{Calibrate, Wiggle},
             general::Sequence,
         },
         routines::material_handling::pick_up_all_materials_from_ground,
@@ -19,7 +18,7 @@ use crate::{
 pub struct CalibrateTemporary {
     linear_pid: PidController,
     angular_pid: PidController,
-    color_order: Option<[MaixcamCircleColor; 3]>,
+    color_order: [MaixcamCircleColor; 3],
     initial_rotation: f32,
     angular_offset: f32,
     state: CalibrateState,
@@ -32,14 +31,14 @@ pub struct CalibrateTemporary {
 }
 
 impl CalibrateTemporary {
-    pub fn new() -> Self {
+    pub fn new(color_order: [MaixcamCircleColor; 3]) -> Self {
         Self {
             linear_pid: PidController::new(0.008, 0.0001, 0.0001, 0.01, 1.0),
             angular_pid: PidController::new(-0.004, -0.0005, -0.0005, 0.02, 1.0),
-            color_order: None,
+            color_order,
             initial_rotation: 0.0,
             angular_offset: 0.0,
-            state: Wiggle,
+            state: CalibrateState::Calibrate,
             pickup_sequence: Sequence::new("yes"),
             current_speed: 0,
             current_direction: 1,
@@ -52,47 +51,8 @@ impl CalibrateTemporary {
 impl Action for CalibrateTemporary {
     fn update(&mut self, dt: std::time::Duration) {
         match self.state {
-            CalibrateState::Wiggle => {
-                let maixcam = ROBOT.maixcam_state();
-                let mut circles = maixcam.circles.clone();
-                if circles.len() != 3 {
-                    self.timer += dt;
-                    if self.timer > self.period {
-                        self.timer = Duration::ZERO;
-                        self.current_speed += 5;
-                        self.current_direction *= -1;
-                    }
-
-
-                    let v = self.current_speed * self.current_direction;
-                    ROBOT.stm32_controller().set_wheel_velocities([v,v,v,v]);
-                } else {
-                    circles.sort_by(|a, b| {
-                        a.position
-                            .x
-                            .partial_cmp(&b.position.x)
-                            .unwrap_or(Ordering::Equal)
-                    });
-                    let maixcam_queue = [circles[0].color, circles[1].color, circles[2].color];
-                    let mut map = HashMap::new();
-
-                    map.insert(maixcam_queue[0], MaixcamCircleColor::Blue);
-                    map.insert(maixcam_queue[1], MaixcamCircleColor::Green);
-                    map.insert(maixcam_queue[2], MaixcamCircleColor::Red);
-
-                    let qr_queue = ROBOT.qr_state().color_queue_1.unwrap();
-                    let preset_queue = qr_queue
-                        .into_iter()
-                        .map(|color| *map.get(&color).unwrap())
-                        .collect();
-
-                    self.color_order = Some(maixcam_queue);
-                    self.pickup_sequence = pick_up_all_materials_from_ground(preset_queue);
-                    self.state = CalibrateState::Calibrate;
-                }
-            }
             CalibrateState::Calibrate => {
-                let color_order = self.color_order.unwrap();
+                let color_order = self.color_order;
                 let current_rotation = ROBOT.odometry_state().current_pose.rotation;
                 let maixcam_state = ROBOT.maixcam_state();
                 let chosen_circle = maixcam_state.find_priority_ring(&[
@@ -102,8 +62,12 @@ impl Action for CalibrateTemporary {
                 ]);
 
                 if let Some(circle) = chosen_circle {
-                    let circle_position = circle.position;
-
+                    let mut circle_position = circle.position;
+                    if circle.color == color_order[2] {
+                        circle_position += Vec2::new(0.5, 0.0);
+                    } else if circle.color == color_order[0] {
+                        circle_position -= Vec2::new(0.5, 0.0);
+                    }
 
                     // Move the robot linearly so that the circle ends up in the target position while keeping the initial rotation stable
                     let current_state = Pose {
@@ -183,7 +147,6 @@ impl Display for CalibrateTemporary {
 
 #[derive(PartialEq, Eq, Debug)]
 enum CalibrateState {
-    Wiggle,
     Calibrate,
     Pickup,
 }

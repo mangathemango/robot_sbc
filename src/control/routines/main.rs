@@ -1,4 +1,4 @@
-use crate::control::{
+use crate::{control::{
     actions::{
         general::{OneShot, Sequence},
         rotate_arm::RotateArm,
@@ -18,7 +18,7 @@ use crate::control::{
         },
         utils::{beep, initialize, reset_arm_state},
     },
-};
+}, devices::maixcam::circle::{MaixcamCircle, MaixcamCircleColor}};
 
 pub fn main_sequence() -> Sequence {
     Sequence::new("Main Sequence")
@@ -26,7 +26,11 @@ pub fn main_sequence() -> Sequence {
         .then(initialize())
         .then(move_to_qr_and_find_qr())
         .then(move_to_temporary_storage_zone_from_qr())
-        .then(calibrate_at_temporary_storage_zone())
+        .then(calibrate_at_temporary_storage_zone([
+            MaixcamCircleColor::Blue,
+            MaixcamCircleColor::Green,
+            MaixcamCircleColor::Red
+        ]))
         .then(reset_arm_state())
         .then(move_to_final_processing_zone())
         .then(calibrate_at_final_processing_zone())
@@ -38,7 +42,11 @@ pub fn main_sequence() -> Sequence {
         .then(place_all_materials_on_finished_product_zone_1())
         .then(reset_arm_state())
         .then(move_to_temporary_storage_zone_from_finished_product_zone())
-        .then(calibrate_at_temporary_storage_zone())
+        .then(calibrate_at_temporary_storage_zone([
+            MaixcamCircleColor::Blue,
+            MaixcamCircleColor::Green,
+            MaixcamCircleColor::Red
+        ]))
         .then(reset_arm_state())
         .then(move_to_final_processing_zone())
         .then(calibrate_at_final_processing_zone())

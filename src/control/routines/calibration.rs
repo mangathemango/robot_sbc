@@ -1,12 +1,12 @@
 use std::f32::consts::FRAC_PI_2;
 
-use crate::control::{
+use crate::{control::{
     actions::{
         calibrate_placement::CalibratePlacement, calibrate_source::CalibrateSource, calibrate_temporary::CalibrateTemporary, general::Sequence, rotate_arm::RotateArm, stop::StopMovement
     },
     landmark::Landmark,
     routines::navigation::set_current_landmark_position,
-};
+}, devices::maixcam::circle::MaixcamCircleColor};
 
 pub fn calibrate_at_finished_product_zone() -> Sequence {
     Sequence::new("Calibrating at source zone")
@@ -16,11 +16,11 @@ pub fn calibrate_at_finished_product_zone() -> Sequence {
         .then(StopMovement::new())
 }
 
-pub fn calibrate_at_temporary_storage_zone() -> Sequence {
+pub fn calibrate_at_temporary_storage_zone(color_queue: [MaixcamCircleColor; 3]) -> Sequence {
     Sequence::new("Calibrating at temporary storage zone")
         .then(RotateArm::to_calibration())
         .then(
-            CalibrateTemporary::new(),
+            CalibrateTemporary::new(color_queue),
         )
         .then(set_current_landmark_position(
             Landmark::TemporaryStorageZone,
