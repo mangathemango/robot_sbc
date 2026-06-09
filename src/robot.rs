@@ -1,3 +1,12 @@
+//! # Robot State
+//!
+//! Defines the central Robot structure used to share state
+//! between all robot subsystems.
+//!
+//! The Robot acts as the primary synchronization point
+//! for device communication, control systems, and debugging tools.
+
+
 use crate::control::actions::general::Sequence;
 use crate::control::states::odometry::OdometryState;
 use crate::devices::gyro::state::GyroState;
@@ -8,6 +17,14 @@ use crate::devices::stm32::state::Stm32State;
 use arc_swap::{ArcSwap, Guard};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
+
+
+/// Global shared robot state.
+///
+/// This structure contains the latest state produced by all
+/// hardware interfaces and control systems.
+///
+/// All long-running threads access robot data through this type.
 #[derive(Default)]
 pub struct Robot {
     // Device states
@@ -38,27 +55,50 @@ impl Robot {
     }
 
     // READ METHODS
-
+    /// Returns an atomically-loaded snapshot of the current gyroscope state.
+    ///
+    /// The returned snapshot remains valid even if the gyro task updates
+    /// the shared state immediately afterward.
     pub fn gyro_state(&self) -> Guard<Arc<GyroState>> {
         self.gyro_state.load()
     }
 
+    /// Returns an atomically-loaded snapshot of the current stm32 state.
+    ///
+    /// The returned value remains valid even if another thread updates
+    /// the stm32 state immediately afterward.
     pub fn stm32_state(&self) -> Guard<Arc<Stm32State>> {
         self.stm32_state.load()
     }
 
+    /// Returns an atomically-loaded snapshot of the current maixcam state.
+    ///
+    /// The returned value remains valid even if another thread updates
+    /// the maixcam state immediately afterward.
     pub fn maixcam_state(&self) -> Guard<Arc<MaixcamState>> {
         self.maixcam_state.load()
     }
 
+    /// Returns a snapshot of the current QR state.
+    ///
+    /// The internal mutex is released before this method returns.
     pub fn qr_state(&self) -> QrState {
         self.qr_state.lock().unwrap().clone()
     }
 
+    /// Returns a snapshot of the current QR state.
+    ///
+    /// The internal mutex is released before this method returns.
     pub fn odometry_state(&self) -> OdometryState {
         self.odometry_state.lock().unwrap().clone()
     }
 
+
+    /// Returns the STM32 controller.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the STM32 controller has not yet been initialized.
     pub fn stm32_controller(&self) -> Stm32Controller {
         self.stm32_controller
             .get()
@@ -87,14 +127,26 @@ impl Robot {
         self.stm32_controller.set(controller).unwrap()
     }
 
+    /// Acquires a mutable reference to the QR state.
+    ///
+    /// Holding the returned guard prevents other threads from
+    /// accessing the QR state until the guard is dropped.
     pub fn qr_state_mut(&self) -> MutexGuard<'_, QrState> {
         self.qr_state.lock().unwrap()
     }
 
+    /// Acquires a mutable reference to the odometry state.
+    ///
+    /// Holding the returned guard prevents other threads from
+    /// accessing the odometry state until the guard is dropped.
     pub fn odometry_state_mut(&self) -> MutexGuard<'_, OdometryState> {
         self.odometry_state.lock().unwrap()
     }
 
+    /// Acquires a mutable reference to the global action queue.
+    ///
+    /// Holding the returned guard prevents other threads from
+    /// accessing the action queue until the guard is dropped.
     pub fn action_queue_mut(&self) -> MutexGuard<'_, Sequence> {
         self.action_queue.lock().unwrap()
     }
