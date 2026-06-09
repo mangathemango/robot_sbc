@@ -35,6 +35,7 @@ impl Default for Move {
     }
 }
 
+#[allow(unused)]
 impl Move {
     pub fn start_from(landmark: Landmark) -> Self {
         let mut route = Route::new();

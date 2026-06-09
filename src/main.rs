@@ -16,7 +16,6 @@ mod dashboard;
 mod devices;
 mod math;
 mod robot;
-mod action_executor;
 mod tasks;
 
 use std::sync::LazyLock;

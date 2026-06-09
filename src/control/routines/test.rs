@@ -7,7 +7,7 @@ use crate::{
             extend_arm::ExtendArm,
             general::{OneShot, Sequence, WaitFor},
         },
-        routines::{material_handling::{grab_material_from_ground, place_material_into_storage}, utils::{beep, reset_arm_state}},
+        routines::{material_handling::{grab_material_from_ground, place_material_into_storage}, utils::{reset_arm_state}},
     }, devices::maixcam::circle::MaixcamCircleColor,
 };
 

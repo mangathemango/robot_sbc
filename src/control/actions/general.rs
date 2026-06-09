@@ -250,11 +250,13 @@ impl Display for WaitUntil {
 }
 
 #[derive(Default)]
+#[allow(unused)]
 pub struct ParallelSequence {
     actions: Vec<Box<dyn Action>>,
     name: String
 }
 
+#[allow(unused)]
 impl ParallelSequence {
     pub fn new<A>(name: &str) -> Self
     where

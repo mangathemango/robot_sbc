@@ -3,7 +3,6 @@ use std::time::Duration;
 use crate::devices::qr::driver::QrDriver;
 
 use crate::ROBOT;
-const QR_READER_DOTENV_KEY: &str = "QR_READER_PATH";
 
 pub fn spawn_qr_thread() {
     std::thread::spawn(move || {
